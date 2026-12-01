@@ -291,6 +291,7 @@ input[type=text]{text-align:left}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+let ROLE='staff';   // restricted by default; becomes 'owner' only after the server confirms
 const SWATCHES = ['pink','green','orange','blue','purple','red','teal','gold']; // names match the --c-name colors above
 const p = usd => usd; // shop prices are in USD; ₱ is converted with the rate
 const EKKO = [
@@ -411,7 +412,7 @@ function rankList(items){
 let lastData=null;
 function calc(){
   rate = +$('#rate').value>0 ? +$('#rate').value : 60;
-  const ekko=sumRows('#ekkoRows',LN.ekko), pool=sumRows('#poolRows',LN.pool);
+  const ekko=ROLE==='owner'?sumRows('#ekkoRows',LN.ekko):(LN.ekko.length=0,0), pool=sumRows('#poolRows',LN.pool);
   $('#ekkoTotal').innerHTML=both(ekko); $('#poolTotal').innerHTML=both(pool);
   let left=Math.max(pool,0), paid=[], short=0;
   document.querySelectorAll('#dedRows .ded').forEach(row=>{
@@ -424,7 +425,7 @@ function calc(){
   $('#tLeft').innerHTML=both(left); $('#tShare').innerHTML=both(share); $('#tGrand').innerHTML=both(grand);
   $('#warn').innerHTML=short>0?`<div class="warn">The pool is ${U(short)} (${PH(short)}) short of the fixed deductions. They are paid in order until the pool runs out, so nothing is left to split.</div>`:'';
   $('#bkEkko').innerHTML=rankList([
-    {n:'Ekko',s:'Personal Shop + 1/3 of pool',v:grand,c:'var(--p-ekko)'}
+    {n:'Ekko',s:ROLE==='owner'?'Personal Shop + 1/3 of pool':'1/3 of pool',v:grand,c:'var(--p-ekko)'}
   ]);
   $('#bkStaff').innerHTML=rankList([
     {n:'Sancty',s:'1/3 of pool',v:share,c:'var(--p-sancty)'},
@@ -447,10 +448,14 @@ function receipt(o){
   const ln=(a,u)=>pad(a,W-22)+lp(U(u),11)+lp(pt(u),11);
   const out=[ctr('LYRIUM AQ'),ctr('PAYOUT RECEIPT'),dbl,'Date: '+new Date().toLocaleDateString('en-CA')];
   if(o.note) out.push('Note: '+o.note);
-  out.push('Rate: P'+rate+' = $1','USD first, PHP second',dash,'EKKO ONLY (PERSONAL SHOP)');
-  LN.ekko.forEach(l=>out.push(ln(l.n+' x'+l.q,l.u)));
-  if(!LN.ekko.length) out.push('(none)');
-  out.push(dash,ln('Subtotal',o.ekko),'',dbl,'SHARED POOL');
+  out.push('Rate: P'+rate+' = $1','USD first, PHP second',dash);
+  if(ROLE==='owner'){
+    out.push('EKKO ONLY (PERSONAL SHOP)');
+    LN.ekko.forEach(l=>out.push(ln(l.n+' x'+l.q,l.u)));
+    if(!LN.ekko.length) out.push('(none)');
+    out.push(dash,ln('Subtotal',o.ekko),'');
+  }
+  out.push(dbl,'SHARED POOL');
   LN.pool.forEach(l=>out.push(ln(l.n+' x'+l.q,l.u)));
   if(!LN.pool.length) out.push('(none)');
   out.push(dash,ln('Pool total',o.pool));
@@ -555,9 +560,10 @@ function exportXLSX(){
   if(o.note) rows.push([['Note: '+o.note,0]]);
   rows.push([['Rate: P'+r+' = $1',0]]); rows.push([]);
   rows.push([['Item',1],['Qty',1],['USD',1],['PHP',1]]);
-  head('EKKO ONLY (PERSONAL SHOP)');
+  if(ROLE==='owner'){ head('EKKO ONLY (PERSONAL SHOP)');
   LN.ekko.forEach(l=>money(l.n,l.u,false,l.q)); money('Subtotal',o.ekko,true);
-  rows.push([]); head('SHARED POOL');
+  rows.push([]); }
+  head('SHARED POOL');
   LN.pool.forEach(l=>money(l.n,l.u,false,l.q)); money('Pool total',o.pool,true);
   DEDS.forEach((d,i)=>money('- '+d.k+' ('+d.role+')',-o.paid[i],false));
   money('Left to split',o.left,true); money('Each share (/3)',o.share,false);
@@ -591,12 +597,26 @@ const SHOP_PAGE = 'index.html';
 let sb=null, ORD=[];
 try{ if(window.supabase && !SB_URL.includes('PASTE')) sb=window.supabase.createClient(SB_URL,SB_KEY) }catch(e){}
 const kick=()=>location.replace(SHOP_PAGE);
+function applyRole(role){
+ ROLE=role;
+ const chip=document.querySelector('.hero .meta'); if(chip)chip.insertAdjacentHTML('beforeend','<span class="chip">'+(role==='owner'?'Owner access':'Staff access')+'</span>');
+ if(role!=='owner'){
+  $('#ekkoRows').innerHTML='';                                  // personal shop data never rendered for staff
+  $('#ekkoRows').closest('section').hidden=true;
+  $('#tEkko').closest('.tile').hidden=true; $('#tGrand').closest('.tile').hidden=true;
+  $('#ekkoRows').closest('.two-col').style.gridTemplateColumns='1fr';
+  const sc=$('#bkEkko').previousElementSibling; if(sc)sc.textContent='Ekko';
+  const pf=document.querySelector('.foot'); if(pf)pf.hidden=true;
+ }
+ calc();
+}
 (async function gate(){
  if(!sb){document.getElementById('gate').textContent='Supabase is not set up yet (see SB_URL).';return}
  try{
   const {data:{session}}=await sb.auth.getSession(); if(!session)return kick();
   const {data}=await sb.rpc('is_staff'); if(data!==true){await sb.auth.signOut();return kick()}
-  document.getElementById('gate').remove();
+  const {data:role}=await sb.rpc('my_role'); if(role!=='owner'&&role!=='staff')return kick();
+  applyRole(role); document.getElementById('gate').remove();
   sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')kick()});
   const t=new Date(),f=new Date(t.getFullYear(),t.getMonth(),1),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   $('#oFrom').value=iso(f);$('#oTo').value=iso(t);
@@ -608,11 +628,9 @@ $('#logout').onclick=async()=>{try{await sb.auth.signOut()}catch(e){} kick()};
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function loadOrders(){
  $('#oList').innerHTML='<p class="note">Loading…</p>';
- let q=sb.from('orders').select('*, order_items(*)').order('created_at',{ascending:false}).limit(1000);
- if($('#oFrom').value) q=q.gte('created_at',new Date($('#oFrom').value+'T00:00:00').toISOString());
- if($('#oTo').value)   q=q.lte('created_at',new Date($('#oTo').value+'T23:59:59').toISOString());
- const st=$('#oStat').value;
- if(st==='active') q=q.in('status',['new','done']); else if(st!=='all') q=q.eq('status',st);
+ const iso=(v,end)=>v?new Date(v+(end?'T23:59:59':'T00:00:00')).toISOString():null;
+ const st=$('#oStat').value, sts=st==='active'?['new','done']:(st==='all'?null:[st]);
+ const q=sb.rpc('list_orders',{p_from:iso($('#oFrom').value),p_to:iso($('#oTo').value,true),p_status:sts});
  const {data,error}=await q;
  if(error){$('#oList').innerHTML='<p class="note">Could not load orders: '+esc(error.message)+'</p>';return}
  ORD=data||[]; renderOrders();
@@ -628,10 +646,10 @@ function renderOrders(){
  ORD.forEach(o=>{
   const d=document.createElement('div');d.className='o '+o.status;
   d.innerHTML=`<div class="top"><span>#${o.id} · ${esc(o.player_name)}</span><span>${both(+o.total_usd)}</span></div>
-   <small>${new Date(o.created_at).toLocaleString()} · ${esc(o.payment||'-')} · Staff: ${esc(o.staff_choice||'-')}${o.discount_pct?` · ${o.discount_pct}% off`:''}</small>
+   <small>${new Date(o.created_at).toLocaleString()}${ROLE==='owner'?` · ${esc(o.payment||'-')} · Staff: ${esc(o.staff_choice||'-')}${o.discount_pct?` · ${o.discount_pct}% off`:''}`:''}</small>
    <ul>${(o.order_items||[]).map(i=>`<li>${esc(i.name)} — $${(+i.line_usd).toFixed(2)}${i.boost_label?` <small>(${esc(i.boost_label)} +$${(+i.boost_usd).toFixed(2)})</small>`:''}</li>`).join('')}</ul>
-   <div class="bar"><select data-id="${o.id}"><option value="new">New</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select><button class="btn" data-del="${o.id}" type="button">Delete</button></div>`;
-  d.querySelector('select').value=o.status;
+   ${ROLE==='owner'?`<div class="bar"><select data-id="${o.id}"><option value="new">New</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select><button class="btn" data-del="${o.id}" type="button">Delete</button></div>`:''}`;
+  const sl=d.querySelector('select'); if(sl)sl.value=o.status;
   $('#oList').append(d);
  });
 }
