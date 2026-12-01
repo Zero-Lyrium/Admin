@@ -281,7 +281,7 @@ body.view-team .v-own{display:none!important}
   <div class="two-col">
     <section class="card v-own">
       <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Personal Shop</h2><span class="tag">100% to Ekko</span></div>
-      <p class="note">Items, Classes and Personal Packages. The full total goes to Ekko only.</p>
+      <p class="note">Items, Personal Packages and their boosts. The full total goes to Ekko only.</p>
       <div class="colh"><span>Product</span><span>Price ($)</span><span style="text-align:center">Qty</span><span>Total</span></div>
       <div id="ekkoRows"></div>
       <div class="total"><span>Ekko-only total</span><b id="ekkoTotal">₱0</b></div>
@@ -289,7 +289,7 @@ body.view-team .v-own{display:none!important}
 
     <section class="card">
       <div class="ch"><div class="ic two"><svg><use href="#i-map"/></svg></div><h2>Shared pool</h2><span class="tag">Sancty · Kaioken · Ekko</span></div>
-      <p class="note">Custom Maps and Store sales. Deductions come off first, then the rest is split 3 ways.</p>
+      <p class="note">Classes, Custom Maps and Store sales (including class animation and map clickable message). Deductions come off first, then the rest is split 3 ways.</p>
       <div class="colh"><span>Product</span><span>Price ($)</span><span style="text-align:center">Qty</span><span>Total</span></div>
       <div id="poolRows"></div>
       <div class="total"><span>Shared pool total</span><b id="poolTotal">₱0</b></div>
@@ -327,14 +327,19 @@ function showOwn(){return ROLE==='owner'&&VIEW==='owner'}
 const setH=(id,v)=>{const e=document.querySelector(id);if(e)e.innerHTML=v};
 const SWATCHES = ['pink','green','orange','blue','purple','red','teal','gold']; // names match the --c-name colors above
 const p = usd => usd; // shop prices are in USD; ₱ is converted with the rate
+const pp = php => Math.round(php/60*1e4)/1e4;   // shop prices set in pesos (at ₱60 = $1) -> dollars
 const EKKO = [
  ['Items','Custom Pet',p(5),1],['Items','Custom Weapon',p(8.99),1],['Items','Custom Ground',p(7.99),0],
  ['Items','Custom Cape',p(7.99),1],['Items','Custom Helm',p(7.99),0],['Items','Personal Title and Prefix',p(4.99),1],
- ['Classes','Custom Class: Tier A',p(15.99),1],['Classes','Custom Class: Tier S',p(24.99),0],['Classes','Class animation add-on',8.33,0],
+ ['Item boosts','Item boost +5% ALL',pp(150),0],['Item boosts','Item boost +10% ALL',pp(250),0],['Item boosts','Item boost +15% ALL',pp(350),0],
  ['Packages','Personal Package',15,1],
+ ['Package boosts','Weapon boost +10% ALL',pp(70),0],['Package boosts','Weapon boost +20% ALL',pp(150),0],['Package boosts','Weapon boost +30% ALL',pp(220),0],
+ ['Package boosts','Weapon boost +40% ALL',pp(300),0],['Package boosts','Weapon boost +51% ALL',p(12.99),0],
+ ['Package boosts','Armor/Helm/Cape/Ground boost +10% ALL',pp(70),0],['Package boosts','Armor/Helm/Cape/Ground boost +20% ALL',pp(150),0],['Package boosts','Armor/Helm/Cape/Ground boost +30% ALL',pp(220),0],
  ['Other','Boosts and extras (any amount)',1,0]
 ];
 const POOL = [
+ ['Classes','Custom Class: Tier A',p(15.99),1],['Classes','Custom Class: Tier S',p(24.99),0],['Classes','Class animation add-on',pp(500),0],
  ['Maps','Custom Private Map',p(24.99),1],['Maps','Guild Headquarters',p(24.99),1],['Maps','Extra room',0.83,3],['Maps','Clickable server message',p(7.99),1],
  ['Store','Limited Package (15x every release)',p(19.99),15],['Store','Classic Package',p(19.99),2],['Store','Limited Boosted Weapon',p(12.99),2],
  ['Other','Other (any amount)',1,0]
@@ -705,26 +710,33 @@ $('#oRefresh').onclick=loadOrders;['#oFrom','#oTo','#oStat'].forEach(x=>$(x).add
 
 /* ---- push orders into the calculator rows (matched by product name) ---- */
 $('#oFill').onclick=()=>{
- const live=ORD.filter(o=>o.status!=='cancelled'), qty={}, miss=new Set(); let bEkko=0,bPool=0;
+ const live=ORD.filter(o=>o.status!=='cancelled'), qty={}, miss=new Set(); let lumpEkko=0,lumpPool=0;
  const add=(n,q)=>qty[n]=(qty[n]||0)+q;
+ const rowNames=new Set(); document.querySelectorAll('#ekkoRows .nm, #poolRows .nm').forEach(e=>rowNames.add(e.textContent));
  live.forEach(o=>(o.order_items||[]).forEach(i=>{
-  const opt=(i.options||[]).map(x=>x.t);
-  if(i.name==='Custom Class'){
-   const t=opt.find(x=>/^Tier:/.test(x)); if(t)add('Custom Class: '+t.replace(/^Tier:\s*/,''),1); else miss.add(i.name);
-   if(opt.some(x=>/^With Animation/.test(x)))add('Class animation add-on',1);
-  }else{
-   add(i.name,1);
-   const r=opt.find(x=>/^Rooms:/.test(x)); if(r){const n=parseInt(r.replace(/\D/g,''),10)-3; if(n>0)add('Extra room',n)}
-   if(opt.some(x=>/^Clickable server message/.test(x)))add('Clickable server message',1);
-  }
-  if(['Maps','Store'].includes(i.category))bPool+= +i.boost_usd; else bEkko+= +i.boost_usd;
+  const isPool=['Maps','Store','Classes'].includes(i.category);          // Classes now belong to the shared pool
+  const lump=u=>{if(isPool)lumpPool+=u;else lumpEkko+=u};
+  if(i.name!=='Custom Class')add(i.name,1);
+  let tierSeen=false;
+  (i.options||[]).forEach(x=>{
+   const t=x.t||'', choice=t.split(': ').slice(1).join(': ');
+   if(i.name==='Custom Class'&&/^Tier:/.test(t)){add('Custom Class: '+choice,1);tierSeen=true}
+   else if(/^With Animation/.test(t))add('Class animation add-on',1);
+   else if(/^Rooms:/.test(t)){const n=parseInt(choice,10)-3;if(n>0)add('Extra room',n)}
+   else if(/^Clickable server message/.test(t))add('Clickable server message',1);
+   else if(/boost/i.test(t.split(':')[0])){
+    const key=(i.name==='Personal Package'?(/^Weapon/.test(t)?'Weapon boost ':'Armor/Helm/Cape/Ground boost '):'Item boost ')+choice;
+    if(rowNames.has(key))add(key,1);else lump(+x.usd||0);               // unknown boost -> lump sum, never lost
+   }
+  });
+  if(i.name==='Custom Class'&&!tierSeen)miss.add('Custom Class (no tier)');
  }));
- const names=new Set(), skip=n=>/^(Limited|Classic)/.test(n);  // Store packages are typed by hand
+ const names=new Set(), skip=n=>/^(Limited|Classic)/.test(n);            // Store packages are typed by hand
  document.querySelectorAll('#ekkoRows .row, #poolRows .row').forEach(r=>{
   const nm=r.querySelector('.nm').textContent; if(skip(nm))return;
   const q=r.querySelector('[data-f=qty]'), p=r.querySelector('[data-f=price]');
-  if(/^Boosts and extras/.test(nm)){p.value=Math.round(bEkko*100)/100;q.value=bEkko>0?1:0;return}
-  if(/^Other \(any amount\)/.test(nm)){p.value=Math.round(bPool*100)/100;q.value=bPool>0?1:0;return}
+  if(/^Boosts and extras/.test(nm)){p.value=Math.round(lumpEkko*100)/100;q.value=lumpEkko>0?1:0;return}
+  if(/^Other \(any amount\)/.test(nm)){p.value=Math.round(lumpPool*100)/100;q.value=lumpPool>0?1:0;return}
   names.add(nm); q.value=qty[nm]||0;
  });
  Object.keys(qty).forEach(n=>{if(!names.has(n))miss.add(n)});
