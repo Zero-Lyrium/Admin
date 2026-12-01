@@ -244,6 +244,8 @@ body.view-team .v-own{display:none!important}
     </div>
     <div class="btns">
       <label class="rate">₱ per $1<input id="rate" type="number" step="any" min="1" value="60" aria-label="Pesos per dollar"></label>
+      <label class="rate" title="Update the rate automatically from the internet"><input type="checkbox" id="rateAuto" checked style="width:auto"> Auto</label>
+      <button class="btn" id="rateLive" type="button" title="Fetch the current USD to PHP rate now">Update rate</button>
       <button class="btn main ibtn" id="printBtn" type="button" aria-label="Print receipt" title="Print receipt" aria-haspopup="dialog"><svg><use href="#i-print"/></svg></button>
       <button class="btn" id="reset" type="button">Clear manual</button>
     </div>
@@ -276,6 +278,7 @@ body.view-team .v-own{display:none!important}
   </div>
 
   <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="foot" id="rateInfo" aria-live="polite"></div>
 
   <section class="card ord v-own" id="ordCard">
     <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Shop orders</h2><span class="tag" id="ordTag">0 orders</span></div>
@@ -837,6 +840,31 @@ $('#rsList').addEventListener('click',async e=>{
  const {error}=await sb.rpc('delete_reservation',{p_id:+b.dataset.rsdel});
  if(error)$('#msg').textContent='Delete failed: '+error.message; loadRes();
 });
+
+/* ---- live USD -> PHP rate (free public APIs, no key). Typing your own rate turns Auto off. ---- */
+async function fetchRate(){
+ const src=[
+  ['open.er-api.com',()=>fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(j=>j.rates&&j.rates.PHP)],
+  ['frankfurter.dev',()=>fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=PHP').then(r=>r.json()).then(j=>j.rates&&j.rates.PHP)]
+ ];
+ for(const [n,f] of src){try{const v=+await f();if(v>20&&v<150)return {v,n}}catch(e){}}
+ return null;
+}
+async function liveRate(){
+ const info=$('#rateInfo'); info.textContent='Checking the current rate…';
+ const r=await fetchRate();
+ if(!r){info.textContent='Could not fetch the live rate. Using the rate typed above.';return}
+ $('#rate').value=Math.round(r.v*100)/100; calc();
+ info.textContent='Live rate ₱'+(Math.round(r.v*100)/100)+' per $1 · '+r.n+' · updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+(function(){
+ const auto=$('#rateAuto'); auto.checked=store.get('lyr-autorate')!=='off';
+ auto.onchange=()=>{store.set('lyr-autorate',auto.checked?'on':'off');if(auto.checked)liveRate()};
+ $('#rateLive').onclick=liveRate;
+ $('#rate').addEventListener('input',e=>{if(e.isTrusted&&auto.checked){auto.checked=false;store.set('lyr-autorate','off');$('#rateInfo').textContent='Manual rate. Auto is off.'}});
+ if(auto.checked)liveRate();
+ setInterval(()=>{if(auto.checked)liveRate()},6*60*60*1000);
+})();
 </script>
 
 </body></html>
