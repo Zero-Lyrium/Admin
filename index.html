@@ -68,7 +68,7 @@ h1{color:#6E0B10;text-align:center;margin:0 0 4px;font-size:clamp(1.3rem,4.5vw,2
 .card.wide{width:min(100%,460px)}
 .card h3{margin:0;color:#6E0B10;font-size:1.05rem}
 .php{font-size:.62em;font-weight:400}
-.rl{display:inline-block;margin:2px 0 6px;padding:3px 10px;border-radius:99px;background:#6E0B10;color:#FFF3D0;font:700 .72rem Cinzel,Georgia,serif;letter-spacing:.5px}
+.rl{margin:2px 0 8px;font:600 .85rem Lora,Georgia,serif;opacity:.85}
 .price{color:#B3171C;font:800 1.15rem Cinzel,Georgia,serif}
 .card ul{margin:0;padding-left:18px;text-align:left;font-size:.88rem}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
@@ -657,7 +657,7 @@ if(Array.isArray(CFG.store)){
  const hx=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  CATS.find(c=>c.name==='Store').products=CFG.store.filter(x=>x&&x.name).map(x=>{
   const d=x.date?new Date(x.date+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'', t=[d,x.tag].filter(Boolean).join(' · ');
-  return {name:x.name,usd:+x.usd||0,preview:true,details:(x.details||[]).map(hx),rl:t?'📅 '+hx(t):'',closed:x.reserve===false};
+  return {name:x.name,usd:+x.usd||0,preview:true,details:(x.details||[]).map(hx),rl:t?hx(t):'',closed:x.reserve===false};
  });
 }
 
