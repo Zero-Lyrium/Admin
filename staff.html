@@ -1,0 +1,680 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lyrium Staff Panel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* =====================================================================
+   COLORS: every hex code in this file lives in this one block.
+   • Black / gray / white are fixed. They only differ between dark and light mode.
+   • Only two colors change: --a1 (main: buttons, bars, totals) and --a2 (second: tile icons, highlights).
+   • Pick them with the Colors button on the page, or change the default pair below.
+   • Add a new color: add a --c-name line here, then add "name" to the SWATCHES list in the script.
+   ===================================================================== */
+:root{
+  /* dark mode (default) */
+  --bg:#060607; --card:#0d0d0e; --card2:#131315; --line:#242427; --track:#1d1d20;
+  --fg:#f4f4f5; --muted:#80808a;
+  /* palette you can pick from */
+  --c-pink:#c2306f; --c-green:#1fa85a; --c-orange:#d9822b; --c-blue:#3b82f6;
+  --c-purple:#8b5cf6; --c-red:#d6403f; --c-teal:#14a3a3; --c-gold:#e0a82e;
+  /* current selection (defaults) */
+  --a1:var(--c-pink); --a2:var(--c-orange); --on:#ffffff;
+  /* payout breakdown bars: staff follow the main color, the rest have their own fixed colors */
+  --role-staff:var(--a1); --role-dev:var(--c-purple); --role-server:var(--c-orange);
+  --bad:#e5766a;
+  /* receipt paper (same in light and dark mode) */
+  --paper:#f5f2e8; --ink:#1b1b1b;
+  /* fixed color for each person (does not change with the Colors picker) */
+  --p-ekko:#c2306f; --p-sancty:#3b82f6; --p-kaioken:#b3202a; --p-frost:#f0a020;
+  --p-syrax:#8b5cf6; --p-ayatsuru:#a66bf0; --p-server:#ff7a00;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){--bg:#f2f2f3;--card:#ffffff;--card2:#f6f6f7;--line:#e1e1e4;--track:#e8e8eb;--fg:#111113;--muted:#6b6b73;color-scheme:light}
+}
+:root[data-theme="light"]{--bg:#f2f2f3;--card:#ffffff;--card2:#f6f6f7;--line:#e1e1e4;--track:#e8e8eb;--fg:#111113;--muted:#6b6b73;color-scheme:light}
+:root[data-theme="dark"]{--bg:#060607;--card:#0d0d0e;--card2:#131315;--line:#242427;--track:#1d1d20;--fg:#f4f4f5;--muted:#80808a;color-scheme:dark}
+/* ================================ END COLORS ================================ */
+
+/* Layout: header card, six stat tiles, two input cards, then deductions + staff payout, same clean card style as the account dashboard reference. */
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:400 14px/1.5 'Inter',system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.hero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:24px;
+  background:radial-gradient(420px 220px at 100% 50%,color-mix(in srgb,var(--a1) 18%,transparent),transparent 70%),var(--card)}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--a1)}
+h1{font-size:2rem;line-height:1.1;font-weight:700;margin:4px 0 6px;letter-spacing:-.02em}
+.meta{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.chip{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:6px;color:var(--a1);background:color-mix(in srgb,var(--a1) 14%,transparent);border:1px solid color-mix(in srgb,var(--a1) 30%,transparent)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--a1);outline-offset:2px}
+.btn{padding:9px 16px;border-radius:11px;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--card2);color:var(--fg)}
+.btn:hover{border-color:color-mix(in srgb,var(--a1) 50%,var(--line))}
+.btn.main{background:var(--a1);border-color:var(--a1);color:var(--on)}
+.btn.main:hover{filter:brightness(1.1)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{display:flex;align-items:center;gap:12px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;min-width:0}
+.ic{flex:0 0 40px;height:40px;border-radius:11px;display:grid;place-items:center;color:var(--a1);background:color-mix(in srgb,var(--a1) 13%,transparent);border:1px solid color-mix(in srgb,var(--a1) 28%,transparent)}
+.ic.two{color:var(--a2);background:color-mix(in srgb,var(--a2) 13%,transparent);border-color:color-mix(in srgb,var(--a2) 28%,transparent)}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile b{display:block;font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
+.tile span{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.two-col{grid-template-columns:minmax(0,1fr)}}
+.ch{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.ch h2{font-size:1.05rem;font-weight:700;margin:0}
+.ch .tag{margin-left:auto;font-size:12px;font-weight:600;color:var(--a1);text-align:right}
+.note{color:var(--muted);font-size:13px;margin:0 0 12px}
+.cat{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px}
+.row,.colh{display:grid;grid-template-columns:minmax(0,1fr) 88px 104px 96px;gap:8px;align-items:center}
+.row{padding:7px 0;border-top:1px solid var(--line)}
+.row .nm{min-width:0;overflow-wrap:anywhere}
+.row .sum{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.colh{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.colh span:not(:first-child){text-align:right}
+@media(max-width:560px){
+  .colh{display:none}
+  .row{grid-template-columns:1fr 1fr 1fr}
+  .row .nm{grid-column:1/-1;font-weight:500}
+}
+input[type=number],input[type=text]{width:100%;min-width:0;background:var(--card2);border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:7px 8px;font:inherit;text-align:right;font-variant-numeric:tabular-nums}
+.step{display:flex;gap:4px;min-width:0}
+.step button{flex:0 0 28px;background:var(--card2);border:1px solid var(--line);color:var(--fg);border-radius:9px;font-weight:600}
+.step button:hover{border-color:var(--a1);color:var(--a1)}
+.step input{text-align:center;padding-inline:2px}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);margin-top:8px;padding-top:12px;color:var(--muted)}
+.total b{font-size:1.3rem;font-weight:700;color:var(--a1);font-variant-numeric:tabular-nums}
+.ded{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ded small{display:block;color:var(--muted);font-size:12px}
+.rank{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rank i{font-style:normal;font-weight:700;color:var(--rc,var(--a2));text-align:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--rc);margin-right:8px}
+.rank .top{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.rank .top span{font-variant-numeric:tabular-nums}
+.rank small{color:var(--muted);font-weight:400}
+.bar{height:7px;border-radius:99px;background:var(--track);margin-top:6px;overflow:hidden}
+.bar u{display:block;height:100%;border-radius:99px;background:var(--rc,var(--a1));transition:width .25s}
+.sect{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:14px 0 2px}
+.warn{background:color-mix(in srgb,var(--bad) 12%,transparent);border:1px solid color-mix(in srgb,var(--bad) 40%,transparent);color:var(--bad);border-radius:11px;padding:9px 12px;font-size:12.5px;margin-top:10px}
+.swatches{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.swatches .lbl{width:100%;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sw{width:30px;height:30px;border-radius:9px;border:2px solid transparent;box-shadow:0 0 0 1px var(--line)}
+.sw[aria-pressed=true]{border-color:var(--fg)}
+.cust{width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:9px;background:none;cursor:pointer}
+.msg{color:var(--muted);font-size:12.5px;min-height:18px}
+.foot{color:var(--muted);font-size:12px}
+.php{color:var(--muted);font-weight:500;font-size:.72em;margin-left:.5em}
+.tile b .php,.sum .php,.rank .top .php{display:block;margin-left:0}
+.rank .top span:last-child{text-align:right}
+.rate{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--muted)}
+.rate input{width:64px}
+input[type=text]{text-align:left}
+.paper{background:var(--paper);color:var(--ink);font-family:'Courier Prime','Courier New',monospace;font-size:12.5px;line-height:1.5;padding:24px 18px;max-width:440px;margin:0 auto;border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow-x:auto}
+.paper pre{margin:0;font:inherit;white-space:pre;width:max-content;margin-inline:auto}
+.ibtn{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:11px}
+.ibtn svg,.opt svg,.dock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hero .btns{align-items:center}
+/* settings dock: tiny arrow tucked at the top right -> reveals a spinning gear -> opens colors + mode */
+.dock{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:0;z-index:30;display:flex;align-items:center;gap:8px}
+.dock .tab{width:22px;height:42px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-right:0;border-radius:12px 0 0 12px;background:var(--card);color:var(--muted);opacity:.65;transition:opacity .2s}
+.dock .tab:hover,.dock.open .tab{opacity:1}
+.dock .tab svg{width:16px;height:16px;transition:transform .25s}
+.dock.open .tab svg{transform:rotate(180deg)}
+.dock .gear{display:none;width:42px;height:42px;padding:0;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--a1);animation:slidein .25s ease-out}
+.dock.open .gear{display:grid}
+.dock .gear svg{width:22px;height:22px;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slidein{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.setpanel{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));right:12px;z-index:30;width:min(320px,calc(100vw - 24px));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px}
+.seg .btn[aria-pressed=true]{background:var(--a1);border-color:var(--a1);color:var(--on)}
+.setpanel .lbl2{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+/* print receipt pop up */
+.ovl{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px}
+.dlg{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.dlg .ch{margin-bottom:2px}
+.x{margin-left:auto;width:32px;height:32px;padding:0;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:18px;line-height:1}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px;margin-top:10px;border-radius:13px;border:1px solid var(--line);background:var(--card2);color:var(--fg)}
+.opt:hover{border-color:var(--a1)}
+.opt b{display:block;font-size:14px}
+.opt small{color:var(--muted);font-size:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#gate{position:fixed;inset:0;z-index:99999;background:#060607;color:#f4f4f5;display:flex;align-items:center;justify-content:center;font:600 14px Inter,system-ui,sans-serif}
+.ord .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0 12px}
+.ord .filters label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted)}
+.ord input[type=date],.ord select{background:var(--card2);border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:7px 8px;font:inherit;font-size:13px}
+.ord .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.ord .st{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ord .st b{display:block;font-size:17px}.ord .st span{font-size:11.5px;color:var(--muted)}
+.ord .list{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.ord .o{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px 12px;display:grid;gap:4px}
+.ord .o.cancelled{opacity:.5}
+.ord .o .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:600}
+.ord .o small{color:var(--muted)}
+.ord .o ul{margin:2px 0 0;padding-left:18px;font-size:12.5px}
+.ord .o .bar{display:flex;gap:6px;align-items:center;margin-top:4px}
+.ord .o .bar select{padding:4px 6px;font-size:12px}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M3 7l12-3v3"/><circle cx="17" cy="13.5" r="1"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5a3 3 0 0 1 0 6M18 14c2 .6 3.5 2.6 3.5 5"/></symbol>
+ <symbol id="i-minus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+ <symbol id="i-split" viewBox="0 0 24 24"><path d="M12 3v6M12 9l-6 6v6M12 9l6 6v6"/></symbol>
+ <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.7 2.5-1.7s2.5.7 2.5 1.7-1 1.5-2.5 1.7-2.5.7-2.5 1.8 1 1.7 2.5 1.7 2.5-.7 2.5-1.7"/></symbol>
+ <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M10 17h4"/></symbol>
+ <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></symbol>
+ <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></symbol>
+ <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><path d="M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6z"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+ <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+ <symbol id="i-cut" viewBox="0 0 24 24"><path d="M4 12h16M7 8l-3 4 3 4M17 8l3 4-3 4"/></symbol>
+</svg>
+
+<div id="gate">Checking access…</div>
+<div class="wrap">
+  <section class="card hero">
+    <div>
+      <div class="eyebrow">Payout calculator</div>
+      <h1>Lyrium AQ</h1>
+      <div class="meta"><span>Owner <b>Ekko</b></span><span class="chip">Staff Team</span><span>Sancty · Kaioken · Frost</span></div>
+    </div>
+    <div class="btns">
+      <label class="rate">₱ per $1<input id="rate" type="number" step="any" min="1" value="60" aria-label="Pesos per dollar"></label>
+      <button class="btn main ibtn" id="printBtn" type="button" aria-label="Print receipt" title="Print receipt" aria-haspopup="dialog"><svg><use href="#i-print"/></svg></button>
+      <button class="btn" id="reset" type="button">Reset all</button>
+      <button class="btn" id="logout" type="button">Log out</button>
+    </div>
+  </section>
+
+  <div class="dock" id="dock">
+    <button class="gear" id="gearBtn" type="button" aria-label="Settings" aria-expanded="false" aria-controls="setPanel"><svg><use href="#i-gear"/></svg></button>
+    <button class="tab" id="dockTab" type="button" aria-label="Show settings" aria-expanded="false"><svg><use href="#i-chev"/></svg></button>
+  </div>
+
+  <section class="setpanel" id="setPanel" hidden aria-label="Settings">
+    <div class="lbl2">Mode</div>
+    <div class="seg">
+      <button class="btn" id="mDark" type="button" aria-pressed="true">Dark</button>
+      <button class="btn" id="mLight" type="button" aria-pressed="false">Light</button>
+    </div>
+    <div class="swatches" id="sw1"><div class="lbl">Main color</div></div>
+    <div class="swatches" id="sw2" style="margin-bottom:0"><div class="lbl">Second color</div></div>
+  </section>
+
+  <div class="ovl" id="ovl" hidden>
+    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ovlT">
+      <div class="ch"><div class="ic two"><svg><use href="#i-print"/></svg></div><h2 id="ovlT">Print receipt</h2><button class="x" id="ovlX" type="button" aria-label="Close">&times;</button></div>
+      <input type="text" id="rnote" placeholder="Note (optional), e.g. release name" aria-label="Receipt note" style="margin:10px 0 4px">
+      <p class="note" style="margin:10px 0 0">Pick a format to download the receipt.</p>
+      <button class="opt" type="button" data-fmt="xlsx"><div class="ic"><svg><use href="#i-file"/></svg></div><div><b>Excel</b><small>.xlsx spreadsheet with every line</small></div></button>
+      <button class="opt" type="button" data-fmt="pdf"><div class="ic"><svg><use href="#i-file"/></svg></div><div><b>PDF</b><small>Receipt page, ready to print</small></div></button>
+      <button class="opt" type="button" data-fmt="png"><div class="ic"><svg><use href="#i-file"/></svg></div><div><b>PNG</b><small>Image you can send or post</small></div></button>
+    </div>
+  </div>
+
+  <div class="msg" id="msg" aria-live="polite"></div>
+
+  <section class="card ord" id="ordCard">
+    <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Shop orders</h2><span class="tag" id="ordTag">0 orders</span></div>
+    <p class="note">Every order from the shop is saved here (items, boosts, totals). Pick a date range, then press “Fill calculator” to load the quantities and boosts into the rows below.</p>
+    <div class="filters">
+      <label>From<input type="date" id="oFrom"></label>
+      <label>To<input type="date" id="oTo"></label>
+      <label>Status<select id="oStat"><option value="active">New + Done</option><option value="new">New only</option><option value="done">Done only</option><option value="cancelled">Cancelled</option><option value="all">All</option></select></label>
+      <button class="btn" id="oRefresh" type="button">Refresh</button>
+      <button class="btn main" id="oFill" type="button">Fill calculator</button>
+    </div>
+    <div class="stats">
+      <div class="st"><b id="sOrders">0</b><span>Orders</span></div>
+      <div class="st"><b id="sBuyers">0</b><span>Buyers</span></div>
+      <div class="st"><b id="sBoost">$0.00</b><span>Boost sales</span></div>
+      <div class="st"><b id="sSales">$0.00</b><span>Total sales</span></div>
+    </div>
+    <div class="list" id="oList"></div>
+  </section>
+
+  <section class="tiles">
+    <div class="tile"><div class="ic"><svg><use href="#i-wallet"/></svg></div><div><b id="tEkko">₱0</b><span>Ekko only</span></div></div>
+    <div class="tile"><div class="ic"><svg><use href="#i-users"/></svg></div><div><b id="tPool">₱0</b><span>Shared pool</span></div></div>
+    <div class="tile"><div class="ic"><svg><use href="#i-minus"/></svg></div><div><b id="tDed">₱0</b><span>Deductions</span></div></div>
+    <div class="tile"><div class="ic two"><svg><use href="#i-split"/></svg></div><div><b id="tLeft">₱0</b><span>Left to split</span></div></div>
+    <div class="tile"><div class="ic two"><svg><use href="#i-coin"/></svg></div><div><b id="tShare">₱0</b><span>Each share (÷3)</span></div></div>
+    <div class="tile"><div class="ic two"><svg><use href="#i-trophy"/></svg></div><div><b id="tGrand">₱0</b><span>Ekko total</span></div></div>
+  </section>
+
+  <div class="two-col">
+    <section class="card">
+      <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Personal Shop</h2><span class="tag">100% to Ekko</span></div>
+      <p class="note">Items, Classes and Personal Packages. The full total goes to Ekko only.</p>
+      <div class="colh"><span>Product</span><span>Price ($)</span><span style="text-align:center">Qty</span><span>Total</span></div>
+      <div id="ekkoRows"></div>
+      <div class="total"><span>Ekko-only total</span><b id="ekkoTotal">₱0</b></div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><div class="ic two"><svg><use href="#i-map"/></svg></div><h2>Shared pool</h2><span class="tag">Sancty · Kaioken · Ekko</span></div>
+      <p class="note">Custom Maps and Store sales. Deductions come off first, then the rest is split 3 ways.</p>
+      <div class="colh"><span>Product</span><span>Price ($)</span><span style="text-align:center">Qty</span><span>Total</span></div>
+      <div id="poolRows"></div>
+      <div class="total"><span>Shared pool total</span><b id="poolTotal">₱0</b></div>
+    </section>
+  </div>
+
+  <div class="two-col">
+    <section class="card">
+      <div class="ch"><div class="ic"><svg><use href="#i-cut"/></svg></div><h2>Deductions</h2><span class="tag">Taken from the pool first</span></div>
+      <p class="note">Paid in this order before the 3-way split. Enter amounts in ₱ (PHP); the dollar value shows under each name.</p>
+      <div id="dedRows"></div>
+      <div id="warn"></div>
+    </section>
+
+    <section class="card">
+      <div class="ch"><div class="ic two"><svg><use href="#i-trophy"/></svg></div><h2>Payout breakdown</h2></div>
+      <div class="sect" style="margin-top:4px">Ekko only</div>
+      <div id="bkEkko"></div>
+      <div class="sect">Staff Team</div>
+      <div id="bkStaff"></div>
+      <div class="sect">Deductions</div>
+      <div id="bkOther"></div>
+    </section>
+  </div>
+
+
+  <p class="foot">Prices are in USD from the shop list, with ₱ converted at the rate above (editable). Deductions are entered in ₱. Quantities shown are sample numbers; press Reset all to start from zero. Use the Other rows for boosts, discounts or one-off amounts (negative values are allowed).</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SWATCHES = ['pink','green','orange','blue','purple','red','teal','gold']; // names match the --c-name colors above
+const p = usd => usd; // shop prices are in USD; ₱ is converted with the rate
+const EKKO = [
+ ['Items','Custom Pet',p(5),1],['Items','Custom Weapon',p(8.99),1],['Items','Custom Ground',p(7.99),0],
+ ['Items','Custom Cape',p(7.99),1],['Items','Custom Helm',p(7.99),0],['Items','Personal Title and Prefix',p(4.99),1],
+ ['Classes','Custom Class: Tier A',p(15.99),1],['Classes','Custom Class: Tier S',p(24.99),0],['Classes','Class animation add-on',8.33,0],
+ ['Packages','Personal Package',15,1],
+ ['Other','Boosts and extras (any amount)',1,0]
+];
+const POOL = [
+ ['Maps','Custom Private Map',p(24.99),1],['Maps','Guild Headquarters',p(24.99),1],['Maps','Extra room',0.83,3],['Maps','Clickable server message',p(7.99),1],
+ ['Store','Limited Package (15x every release)',p(19.99),15],['Store','Classic Package',p(19.99),2],['Store','Limited Boosted Weapon',p(12.99),2],
+ ['Other','Other (any amount)',1,0]
+];
+const DEDS = [
+ {k:'Server',role:'Server funds',amt:3000,c:'var(--p-server)'},
+ {k:'Syrax',role:'Developer',amt:1000,c:'var(--p-syrax)'},
+ {k:'Ayatsuru',role:'Founder',amt:2000,c:'var(--p-ayatsuru)'},
+ {k:'Frost',role:'Staff Team member',amt:1000,c:'var(--p-frost)'}
+];
+let rate = 60;
+const fmt = (n,d) => Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U = u => (u<-0.004?'-':'')+'$'+fmt(u,2);
+const PH = u => (u<-0.004?'-':'')+'₱'+fmt(u*rate,0);
+const both = u => U(u)+'<small class="php">'+PH(u)+'</small>';
+const LN = {ekko:[], pool:[]};
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+const store = {
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+};
+
+/* ---------- theme + colors ---------- */
+function isDark(){
+  const t=root.getAttribute('data-theme');
+  return t ? t==='dark' : !matchMedia('(prefers-color-scheme: light)').matches;
+}
+function setMode(m){
+  root.setAttribute('data-theme',m); store.set('lyr-mode',m);
+  syncMode();
+}
+function syncMode(){const d=isDark();$('#mDark').setAttribute('aria-pressed',String(d));$('#mLight').setAttribute('aria-pressed',String(!d))}
+function setColor(slot,val){
+  const v = val.startsWith('#') ? val : 'var(--c-'+val+')';
+  root.style.setProperty('--'+slot, v); store.set('lyr-'+slot,val); markSwatches();
+}
+function markSwatches(){
+  ['a1','a2'].forEach((s,i)=>{
+    const cur=store.get('lyr-'+s);
+    document.querySelectorAll('#sw'+(i+1)+' .sw').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===cur)));
+  });
+}
+function buildSwatches(){
+  [['a1','#sw1'],['a2','#sw2']].forEach(([slot,sel])=>{
+    const box=$(sel);
+    SWATCHES.forEach(n=>{
+      const b=document.createElement('button'); b.type='button'; b.className='sw'; b.dataset.c=n;
+      b.style.background='var(--c-'+n+')'; b.setAttribute('aria-label',n+' for '+(slot==='a1'?'main':'second')+' color'); b.title=n;
+      b.onclick=()=>setColor(slot,n); box.append(b);
+    });
+    const c=document.createElement('input'); c.type='color'; c.className='cust'; c.title='Custom color'; c.setAttribute('aria-label','Custom color');
+    c.value = slot==='a1' ? '#c2306f' : '#d9822b';
+    c.oninput=()=>setColor(slot,c.value); box.append(c);
+  });
+}
+buildSwatches();
+(function init(){
+  const m=store.get('lyr-mode'); if(m==='dark'||m==='light') setMode(m); else syncMode();
+  ['a1','a2'].forEach(s=>{const v=store.get('lyr-'+s); if(v&&(v.startsWith('#')||SWATCHES.includes(v))) root.style.setProperty('--'+s, v.startsWith('#')?v:'var(--c-'+v+')');});
+  if(!store.get('lyr-a1')) store.set('lyr-a1','pink'); if(!store.get('lyr-a2')) store.set('lyr-a2','orange');
+  markSwatches();
+})();
+$('#mDark').onclick=()=>setMode('dark'); $('#mLight').onclick=()=>setMode('light');
+/* settings dock: arrow -> gear -> panel */
+const dock=$('#dock'), tab=$('#dockTab'), gearB=$('#gearBtn'), sp=$('#setPanel');
+function panel(o){sp.hidden=!o; gearB.setAttribute('aria-expanded',String(o))}
+function dockOpen(o){dock.classList.toggle('open',o); tab.setAttribute('aria-expanded',String(o)); tab.setAttribute('aria-label',o?'Hide settings':'Show settings'); if(!o) panel(false)}
+tab.onclick=()=>dockOpen(!dock.classList.contains('open'));
+gearB.onclick=()=>panel(sp.hidden);
+document.addEventListener('click',e=>{if(!sp.hidden && !sp.contains(e.target) && !dock.contains(e.target)) panel(false)});
+
+/* ---------- calculator ---------- */
+function build(id, data){
+  const box = $(id); let cat='';
+  data.forEach(r=>{
+    if(r[0]!==cat){cat=r[0];const h=document.createElement('div');h.className='cat';h.textContent=cat;box.append(h)}
+    const d=document.createElement('div');d.className='row';
+    d.innerHTML=`<div class="nm">${r[1]}</div>
+     <input type="number" step="0.01" aria-label="${r[1]} price in dollars" value="${r[2]}" data-f="price">
+     <div class="step"><button type="button" aria-label="Less">−</button><input type="number" step="1" aria-label="${r[1]} quantity" value="${r[3]}" data-f="qty"><button type="button" aria-label="More">+</button></div>
+     <div class="sum">$0.00</div>`;
+    const [m,pl]=d.querySelectorAll('button'), q=d.querySelector('[data-f=qty]');
+    m.onclick=()=>{q.value=(+q.value||0)-1;calc()}; pl.onclick=()=>{q.value=(+q.value||0)+1;calc()};
+    box.append(d);
+  });
+}
+function buildDeds(){
+  DEDS.forEach(d=>{
+    const e=document.createElement('div');e.className='ded';e.style.setProperty('--rc',d.c);
+    e.innerHTML=`<div><span class="dot"></span>${d.k}<small>${d.role} · <span class="du">$0.00</span></small></div><input type="number" step="any" min="0" aria-label="${d.k} amount in pesos" value="${d.amt}">`;
+    $('#dedRows').append(e);
+  });
+}
+function sumRows(id,arr){
+  let t=0; arr.length=0;
+  document.querySelectorAll(id+' .row').forEach(r=>{
+    const pr=+r.querySelector('[data-f=price]').value||0, q=+r.querySelector('[data-f=qty]').value||0;
+    r.querySelector('.sum').innerHTML=both(pr*q); t+=pr*q;
+    if(q) arr.push({n:r.querySelector('.nm').textContent.replace(/\s*\(.*\)/,''),q,u:pr*q});
+  });
+  return t;
+}
+function rankList(items){
+  const max=Math.max(...items.map(i=>i.v),1);
+  return items.map((i,n)=>`<div class="rank"><i style="color:${i.c}">${n+1}</i><div><div class="top"><span>${i.n}${i.s?` <small>${i.s}</small>`:''}</span><span>${both(i.v)}</span></div><div class="bar"><u style="width:${Math.max(0,i.v)/max*100}%;background:${i.c}"></u></div></div></div>`).join('');
+}
+let lastData=null;
+function calc(){
+  rate = +$('#rate').value>0 ? +$('#rate').value : 60;
+  const ekko=sumRows('#ekkoRows',LN.ekko), pool=sumRows('#poolRows',LN.pool);
+  $('#ekkoTotal').innerHTML=both(ekko); $('#poolTotal').innerHTML=both(pool);
+  let left=Math.max(pool,0), paid=[], short=0;
+  document.querySelectorAll('#dedRows .ded').forEach(row=>{
+    const want=Math.max((+row.querySelector('input').value||0)/rate,0), got=Math.min(want,left);
+    row.querySelector('.du').textContent=U(want);
+    left-=got; short+=want-got; paid.push(got);
+  });
+  const share=left/3, dedTotal=paid.reduce((a,b)=>a+b,0), grand=ekko+share;
+  $('#tEkko').innerHTML=both(ekko); $('#tPool').innerHTML=both(pool); $('#tDed').innerHTML=both(dedTotal);
+  $('#tLeft').innerHTML=both(left); $('#tShare').innerHTML=both(share); $('#tGrand').innerHTML=both(grand);
+  $('#warn').innerHTML=short>0?`<div class="warn">The pool is ${U(short)} (${PH(short)}) short of the fixed deductions. They are paid in order until the pool runs out, so nothing is left to split.</div>`:'';
+  $('#bkEkko').innerHTML=rankList([
+    {n:'Ekko',s:'Personal Shop + 1/3 of pool',v:grand,c:'var(--p-ekko)'}
+  ]);
+  $('#bkStaff').innerHTML=rankList([
+    {n:'Sancty',s:'1/3 of pool',v:share,c:'var(--p-sancty)'},
+    {n:'Kaioken',s:'1/3 of pool',v:share,c:'var(--p-kaioken)'},
+    {n:'Frost',s:'Staff Team member',v:paid[3],c:'var(--p-frost)'}
+  ]);
+  $('#bkOther').innerHTML=rankList([
+    {n:'Syrax',s:'Developer',v:paid[1],c:'var(--p-syrax)'},
+    {n:'Ayatsuru',s:'Founder',v:paid[2],c:'var(--p-ayatsuru)'},
+    {n:'Server',s:'Server funds',v:paid[0],c:'var(--p-server)'}
+  ]);
+  lastData={ekko,pool,paid,left,share,grand,note:$('#rnote').value.trim()};
+  lastReceipt=receipt(lastData);
+}
+let lastReceipt='';
+function receipt(o){
+  const W=46, pad=(s,n)=>s.length>n?s.slice(0,n):s+' '.repeat(n-s.length), lp=(s,n)=>' '.repeat(Math.max(0,n-s.length))+s;
+  const ctr=s=>' '.repeat(Math.max(0,Math.floor((W-s.length)/2)))+s, dash='-'.repeat(W), dbl='='.repeat(W);
+  const pt=u=>(u<-0.004?'-':'')+'P'+fmt(u*rate,0);
+  const ln=(a,u)=>pad(a,W-22)+lp(U(u),11)+lp(pt(u),11);
+  const out=[ctr('LYRIUM AQ'),ctr('PAYOUT RECEIPT'),dbl,'Date: '+new Date().toLocaleDateString('en-CA')];
+  if(o.note) out.push('Note: '+o.note);
+  out.push('Rate: P'+rate+' = $1','USD first, PHP second',dash,'EKKO ONLY (PERSONAL SHOP)');
+  LN.ekko.forEach(l=>out.push(ln(l.n+' x'+l.q,l.u)));
+  if(!LN.ekko.length) out.push('(none)');
+  out.push(dash,ln('Subtotal',o.ekko),'',dbl,'SHARED POOL');
+  LN.pool.forEach(l=>out.push(ln(l.n+' x'+l.q,l.u)));
+  if(!LN.pool.length) out.push('(none)');
+  out.push(dash,ln('Pool total',o.pool));
+  DEDS.forEach((d,i)=>out.push(ln('- '+d.k,-o.paid[i])));
+  out.push(ln('Left to split',o.left),ln('Each share (/3)',o.share),'',dbl,'PAYOUTS',dash);
+  [['Ekko',o.grand],['Sancty',o.share],['Kaioken',o.share],['Frost',o.paid[3]],['Syrax',o.paid[1]],['Ayatsuru',o.paid[2]],['Server',o.paid[0]]]
+    .forEach(([n,u])=>out.push(ln(n,u)));
+  out.push(dbl,'','Signed:','','Ekko','Owner, Lyrium AQ');
+  return out.join('\n');
+}
+build('#ekkoRows',EKKO); build('#poolRows',POOL); buildDeds();
+document.addEventListener('input',calc);
+$('#reset').onclick=()=>{
+  document.querySelectorAll('[data-f=qty]').forEach(i=>i.value=0);
+  calc(); $('#msg').textContent='All quantities cleared.';
+};
+calc();
+
+/* ---------- print receipt pop up + downloads ---------- */
+const ovl=$('#ovl');
+function openOvl(){ovl.hidden=false; ovl.querySelector('.opt').focus()}
+function closeOvl(){ovl.hidden=true; $('#printBtn').focus()}
+$('#printBtn').onclick=openOvl;
+$('#ovlX').onclick=closeOvl;
+ovl.addEventListener('click',e=>{if(e.target===ovl) closeOvl()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ if(!ovl.hidden) closeOvl(); else if(!sp.hidden) panel(false)}});
+ovl.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{
+  const f=b.dataset.fmt;
+  try{ if(f==='xlsx') exportXLSX(); else if(f==='pdf') exportPDF(); else await exportPNG();
+    $('#msg').textContent='Receipt downloaded as '+f.toUpperCase()+'.'; closeOvl();
+  }catch(e){$('#msg').textContent='Download failed: '+e.message}
+});
+const fname=ext=>'Lyrium_Receipt_'+new Date().toLocaleDateString('en-CA')+'.'+ext;
+function save(blob,ext){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname(ext);
+  document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+const cssVar=n=>getComputedStyle(root).getPropertyValue(n).trim();
+
+/* PNG: draw the receipt text on a canvas */
+async function exportPNG(){
+  try{await document.fonts.load('13px "Courier Prime"')}catch(e){}
+  const lines=lastReceipt.split('\n'), fs=13, lh=19, S=2, pad=28;
+  const font=fs+'px "Courier Prime","Courier New",monospace';
+  const cw=(()=>{const g=document.createElement('canvas').getContext('2d'); g.font=font; return g.measureText('M').width})();
+  const w=Math.ceil(Math.max(...lines.map(l=>l.length))*cw+pad*2), h=lines.length*lh+pad*2;
+  const c=document.createElement('canvas'); c.width=w*S; c.height=h*S;
+  const x=c.getContext('2d'); x.scale(S,S);
+  x.fillStyle=cssVar('--paper'); x.fillRect(0,0,w,h);
+  x.fillStyle=cssVar('--ink'); x.font=font; x.textBaseline='top';
+  lines.forEach((l,i)=>x.fillText(l,pad,pad+i*lh+3));
+  await new Promise(r=>c.toBlob(b=>{save(b,'png');r()},'image/png'));
+}
+
+/* PDF: one page, Courier text on receipt paper (built by hand, no library) */
+function exportPDF(){
+  const lines=lastReceipt.split('\n').map(l=>l.replace(/[^\x20-\x7E]/g,'?')), fs=10, cw=6, lh=12, m=30;
+  const W=Math.ceil(Math.max(...lines.map(l=>l.length))*cw+m*2), H=lines.length*lh+m*2;
+  const rgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ')};
+  const esc=t=>t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const body=rgb(cssVar('--paper'))+' rg 0 0 '+W+' '+H+' re f\n'+rgb(cssVar('--ink'))+' rg\nBT /F1 '+fs+' Tf '+lh+' TL '+m+' '+(H-m-fs+2)+' Td\n'+lines.map(l=>'('+esc(l)+') Tj T*').join('\n')+'\nET';
+  const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>',
+    '<< /Length '+body.length+' >>\nstream\n'+body+'\nendstream'];
+  let out='%PDF-1.4\n', xref=[];
+  objs.forEach((o,i)=>{xref.push(out.length); out+=(i+1)+' 0 obj\n'+o+'\nendobj\n'});
+  const xp=out.length;
+  out+='xref\n0 '+(objs.length+1)+'\n0000000000 65535 f \n'+xref.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objs.length+1)+' /Root 1 0 R >>\nstartxref\n'+xp+'\n%%EOF';
+  save(new Blob([out],{type:'application/pdf'}),'pdf');
+}
+
+/* Excel: real .xlsx (zip of XML files, built by hand, no library) */
+function crc32(b){let t=crc32.t;if(!t){t=crc32.t=[];for(let n=0,c;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}
+  let r=-1;for(let i=0;i<b.length;i++)r=t[(r^b[i])&255]^(r>>>8);return(r^-1)>>>0}
+function zip(files){
+  const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+  files.forEach(([n,str])=>{
+    const nb=enc.encode(n), db=enc.encode(str), crc=crc32(db);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);
+    h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(h.buffer),nb,db);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);
+    c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nb);
+    off+=30+nb.length+db.length;
+  });
+  const cl=cen.reduce((a,b)=>a+b.length,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function exportXLSX(){
+  const o=lastData, r=rate, X=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  // styles: 0 normal, 1 bold, 2 USD, 3 PHP, 4 bold USD, 5 bold PHP
+  const rows=[];
+  const money=(label,u,bold,q)=>rows.push([[label,bold?1:0],[q===undefined?null:q,0],[u,bold?4:2],[u*r,bold?5:3]]);
+  const head=t=>rows.push([[t,1]]);
+  rows.push([['LYRIUM AQ - PAYOUT RECEIPT',1]]);
+  rows.push([['Date: '+new Date().toLocaleDateString('en-CA'),0]]);
+  if(o.note) rows.push([['Note: '+o.note,0]]);
+  rows.push([['Rate: P'+r+' = $1',0]]); rows.push([]);
+  rows.push([['Item',1],['Qty',1],['USD',1],['PHP',1]]);
+  head('EKKO ONLY (PERSONAL SHOP)');
+  LN.ekko.forEach(l=>money(l.n,l.u,false,l.q)); money('Subtotal',o.ekko,true);
+  rows.push([]); head('SHARED POOL');
+  LN.pool.forEach(l=>money(l.n,l.u,false,l.q)); money('Pool total',o.pool,true);
+  DEDS.forEach((d,i)=>money('- '+d.k+' ('+d.role+')',-o.paid[i],false));
+  money('Left to split',o.left,true); money('Each share (/3)',o.share,false);
+  rows.push([]); head('PAYOUTS');
+  [['Ekko',o.grand],['Sancty',o.share],['Kaioken',o.share],['Frost',o.paid[3]],['Syrax',o.paid[1]],['Ayatsuru',o.paid[2]],['Server',o.paid[0]]]
+    .forEach(([n,u])=>money(n,u,false));
+  const sheet=rows.map((cells,ri)=>'<row r="'+(ri+1)+'">'+cells.map(([v,st],ci)=>{
+    if(v===null||v==='') return '';
+    const ref='ABCD'[ci]+(ri+1);
+    return typeof v==='number' ? '<c r="'+ref+'" s="'+st+'"><v>'+v+'</v></c>' : '<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+X(v)+'</t></is></c>';
+  }).join('')+'</row>').join('');
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  const RS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const blob=zip([
+    ['[Content_Types].xml',H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ['_rels/.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+RS+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml',H+'<workbook '+NS+' xmlns:r="'+RS+'"><sheets><sheet name="Receipt" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels',H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+RS+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+RS+'/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml',H+'<styleSheet '+NS+'><numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0.00;[Red]-&quot;$&quot;#,##0.00"/><numFmt numFmtId="165" formatCode="&quot;₱&quot;#,##0;[Red]-&quot;₱&quot;#,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs></styleSheet>'],
+    ['xl/worksheets/sheet1.xml',H+'<worksheet '+NS+'><cols><col min="1" max="1" width="42" customWidth="1"/><col min="2" max="2" width="8" customWidth="1"/><col min="3" max="4" width="16" customWidth="1"/></cols><sheetData>'+sheet+'</sheetData></worksheet>']
+  ]);
+  save(blob,'xlsx');
+}
+
+/* =====================================================================
+   SUPABASE — staff-only gate + order log
+   ===================================================================== */
+const SB_URL = 'PASTE_YOUR_SUPABASE_URL_HERE';   // same value as in index.html
+const SB_KEY = 'sb_publishable_L-JgodpPKAQoYyGrkbkimw_e1vhQ039';
+const SHOP_PAGE = 'index.html';
+let sb=null, ORD=[];
+try{ if(window.supabase && !SB_URL.includes('PASTE')) sb=window.supabase.createClient(SB_URL,SB_KEY) }catch(e){}
+const kick=()=>location.replace(SHOP_PAGE);
+(async function gate(){
+ if(!sb){document.getElementById('gate').textContent='Supabase is not set up yet (see SB_URL).';return}
+ try{
+  const {data:{session}}=await sb.auth.getSession(); if(!session)return kick();
+  const {data}=await sb.rpc('is_staff'); if(data!==true){await sb.auth.signOut();return kick()}
+  document.getElementById('gate').remove();
+  sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')kick()});
+  const t=new Date(),f=new Date(t.getFullYear(),t.getMonth(),1),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  $('#oFrom').value=iso(f);$('#oTo').value=iso(t);
+  loadOrders();
+ }catch(e){kick()}
+})();
+$('#logout').onclick=async()=>{try{await sb.auth.signOut()}catch(e){} kick()};
+
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function loadOrders(){
+ $('#oList').innerHTML='<p class="note">Loading…</p>';
+ let q=sb.from('orders').select('*, order_items(*)').order('created_at',{ascending:false}).limit(1000);
+ if($('#oFrom').value) q=q.gte('created_at',new Date($('#oFrom').value+'T00:00:00').toISOString());
+ if($('#oTo').value)   q=q.lte('created_at',new Date($('#oTo').value+'T23:59:59').toISOString());
+ const st=$('#oStat').value;
+ if(st==='active') q=q.in('status',['new','done']); else if(st!=='all') q=q.eq('status',st);
+ const {data,error}=await q;
+ if(error){$('#oList').innerHTML='<p class="note">Could not load orders: '+esc(error.message)+'</p>';return}
+ ORD=data||[]; renderOrders();
+}
+function renderOrders(){
+ const live=ORD.filter(o=>o.status!=='cancelled');
+ $('#ordTag').textContent=ORD.length+' order'+(ORD.length===1?'':'s');
+ $('#sOrders').textContent=live.length;
+ $('#sBuyers').textContent=new Set(live.map(o=>o.player_name.toLowerCase())).size;
+ $('#sBoost').innerHTML=both(live.reduce((a,o)=>a+ +o.boost_usd,0));
+ $('#sSales').innerHTML=both(live.reduce((a,o)=>a+ +o.total_usd,0));
+ $('#oList').innerHTML=ORD.length?'':'<p class="note">No orders in this range.</p>';
+ ORD.forEach(o=>{
+  const d=document.createElement('div');d.className='o '+o.status;
+  d.innerHTML=`<div class="top"><span>#${o.id} · ${esc(o.player_name)}</span><span>${both(+o.total_usd)}</span></div>
+   <small>${new Date(o.created_at).toLocaleString()} · ${esc(o.payment||'-')} · Staff: ${esc(o.staff_choice||'-')}${o.discount_pct?` · ${o.discount_pct}% off`:''}</small>
+   <ul>${(o.order_items||[]).map(i=>`<li>${esc(i.name)} — $${(+i.line_usd).toFixed(2)}${i.boost_label?` <small>(${esc(i.boost_label)} +$${(+i.boost_usd).toFixed(2)})</small>`:''}</li>`).join('')}</ul>
+   <div class="bar"><select data-id="${o.id}"><option value="new">New</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select><button class="btn" data-del="${o.id}" type="button">Delete</button></div>`;
+  d.querySelector('select').value=o.status;
+  $('#oList').append(d);
+ });
+}
+$('#oList').addEventListener('change',async e=>{
+ const s=e.target.closest('select[data-id]');if(!s)return;
+ const {error}=await sb.from('orders').update({status:s.value}).eq('id',s.dataset.id);
+ if(error)$('#msg').textContent='Update failed: '+error.message; loadOrders();
+});
+$('#oList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-del]');if(!b||!confirm('Delete order #'+b.dataset.del+' permanently?'))return;
+ const {error}=await sb.from('orders').delete().eq('id',b.dataset.del);
+ if(error)$('#msg').textContent='Delete failed: '+error.message; loadOrders();
+});
+$('#oRefresh').onclick=loadOrders;['#oFrom','#oTo','#oStat'].forEach(x=>$(x).addEventListener('change',loadOrders));
+
+/* ---- push orders into the calculator rows (matched by product name) ---- */
+$('#oFill').onclick=()=>{
+ const live=ORD.filter(o=>o.status!=='cancelled'), qty={}, miss=new Set(); let bEkko=0,bPool=0;
+ const add=(n,q)=>qty[n]=(qty[n]||0)+q;
+ live.forEach(o=>(o.order_items||[]).forEach(i=>{
+  const opt=(i.options||[]).map(x=>x.t);
+  if(i.name==='Custom Class'){
+   const t=opt.find(x=>/^Tier:/.test(x)); if(t)add('Custom Class: '+t.replace(/^Tier:\s*/,''),1); else miss.add(i.name);
+   if(opt.some(x=>/^With Animation/.test(x)))add('Class animation add-on',1);
+  }else{
+   add(i.name,1);
+   const r=opt.find(x=>/^Rooms:/.test(x)); if(r){const n=parseInt(r.replace(/\D/g,''),10)-3; if(n>0)add('Extra room',n)}
+   if(opt.some(x=>/^Clickable server message/.test(x)))add('Clickable server message',1);
+  }
+  if(['Maps','Store'].includes(i.category))bPool+= +i.boost_usd; else bEkko+= +i.boost_usd;
+ }));
+ const names=new Set(), skip=n=>/^(Limited|Classic)/.test(n);  // Store packages are typed by hand
+ document.querySelectorAll('#ekkoRows .row, #poolRows .row').forEach(r=>{
+  const nm=r.querySelector('.nm').textContent; if(skip(nm))return;
+  const q=r.querySelector('[data-f=qty]'), p=r.querySelector('[data-f=price]');
+  if(/^Boosts and extras/.test(nm)){p.value=Math.round(bEkko*100)/100;q.value=bEkko>0?1:0;return}
+  if(/^Other \(any amount\)/.test(nm)){p.value=Math.round(bPool*100)/100;q.value=bPool>0?1:0;return}
+  names.add(nm); q.value=qty[nm]||0;
+ });
+ Object.keys(qty).forEach(n=>{if(!names.has(n))miss.add(n)});
+ calc();
+ $('#msg').textContent='Filled from '+live.length+' order(s).'+(miss.size?' No matching row for: '+[...miss].join(', ')+' (add them manually).':'');
+};
+</script>
+
+</body></html>
