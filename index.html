@@ -109,6 +109,12 @@ textarea{resize:vertical}
 .sec h4{margin:0 0 6px;color:#6E0B10}
 .xm{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#2E8B3D;color:#fff;font:600 .68rem Cinzel,Georgia,serif;vertical-align:middle}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rthumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rt{position:relative;width:72px;height:72px;border:2px solid #8B5A2B;border-radius:8px;background:#E6CF98 center/cover no-repeat}
+.rt.up{opacity:.55}.rt.err{border-color:#D61F26}
+.rt .rs{position:absolute;left:3px;bottom:3px;min-width:18px;height:18px;border-radius:9px;background:#22A044;color:#fff;font:700 11px/18px Cinzel,Georgia,serif;text-align:center;padding:0 4px}
+.rt.up .rs{background:#8B5A2B}.rt.err .rs{background:#D61F26}
+.rt button{position:absolute;right:-7px;top:-7px;width:22px;height:22px;border-radius:50%;border:2px solid #8B5A2B;background:#FFF8E1;color:#6E0B10;font:700 14px/16px sans-serif;padding:0;cursor:pointer}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-radius:10px}
 .choices.c2{grid-template-columns:1fr 1fr}
 .ch{background:#FFF8E1;border:2px solid #8B5A2B;color:#3A1F0D;border-radius:10px;padding:9px 6px;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center;transition:.15s}
@@ -453,7 +459,10 @@ main{padding-top:110px;overflow-x:clip}
   <div class="sec"><h4>Who will make your items? <span class="xm" id="xm"></span></h4><div class="choices" id="staff"></div></div>
   <div class="sec"><h4>Payment</h4><div class="choices" id="pay"></div></div>
   <div class="sec two">
-   <div><h4>References</h4><textarea id="rf" rows="3" placeholder="Links or ideas. Please send images in Discord."></textarea></div>
+   <div id="rbox"><h4>References <span style="color:#D61F26">*</span></h4><textarea id="rf" rows="3" placeholder="Describe your idea or paste links. You can also paste an image here (Ctrl+V)."></textarea>
+    <div class="rthumbs" id="rthumbs"></div>
+    <div class="pal"><label class="pill" for="rfile" style="cursor:pointer">+ Add images</label><input type="file" id="rfile" accept="image/*" multiple hidden></div>
+    <p class="note" style="margin-top:4px"><b>Required:</b> write something or add at least 1 image (max 4). Image links are added to the list when you copy it, and Discord shows them automatically.</p></div>
    <div><h4>Files Provided?</h4>
     <div class="choices c2" id="files">
      <button type="button" class="ch sel" id="fNo" style="--c:#D01F2B">No</button>
@@ -1000,6 +1009,47 @@ $('#cal').href=LINKS.calendar;
 
 function needStaff(){return cart.some(l=>!l.base.preview)}
 
+/* ---- reference images: shrunk in the browser, uploaded to Supabase Storage, and the links go into the copied list ---- */
+const REFS=[],MAXREF=4;
+const refUrls=()=>REFS.filter(r=>r.url).map(r=>r.url);
+function refLinks(){const u=refUrls();return u.length?'\n'+MB('Images:')+'\n'+u.join('\n'):''}
+async function shrinkImg(file){
+ let bmp;
+ try{bmp=await createImageBitmap(file)}catch(e){bmp=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=URL.createObjectURL(file)})}
+ const w0=bmp.width||bmp.naturalWidth,h0=bmp.height||bmp.naturalHeight,k=Math.min(1,1600/Math.max(w0,h0));
+ const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w0*k));c.height=Math.max(1,Math.round(h0*k));
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('img')),'image/jpeg',.85));
+}
+function renderRefs(){
+ const box=$('#rthumbs');box.innerHTML='';
+ REFS.forEach((r,i)=>{
+  const d=document.createElement('div');d.className='rt '+r.state;d.style.backgroundImage='url("'+r.thumb+'")';
+  d.innerHTML=(r.state==='ok'?'':'<span class="rs">'+(r.state==='up'?'…':'!')+'</span>')+'<button type="button" aria-label="Remove image">×</button>';
+  d.querySelector('button').onclick=()=>{URL.revokeObjectURL(r.thumb);REFS.splice(i,1);renderRefs()};
+  box.append(d);
+ });
+ renderOv();
+}
+async function addRefs(files){
+ files=[...files].filter(f=>/^image\//.test(f.type));
+ for(const f of files){
+  if(REFS.length>=MAXREF){toast('Maximum of '+MAXREF+' images.');break}
+  const r={state:'up',thumb:URL.createObjectURL(f),url:''};REFS.push(r);renderRefs();
+  try{
+   if(!sb)throw new Error('no storage');
+   const blob=await shrinkImg(f);
+   const path='ref/'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)+'.jpg';
+   const {error}=await sb.storage.from('references').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});
+   if(error)throw error;
+   r.url=sb.storage.from('references').getPublicUrl(path).data.publicUrl;r.state='ok';
+  }catch(e){console.warn('Reference upload failed:',e);r.state='err';toast('An image could not be uploaded. Remove it (×) and try again.')}
+  renderRefs();
+ }
+}
+$('#rfile').onchange=e=>{addRefs(e.target.files);e.target.value=''};
+$('#rf').addEventListener('paste',e=>{const f=[...((e.clipboardData&&e.clipboardData.files)||[])].filter(x=>/^image\//.test(x.type));if(f.length){e.preventDefault();addRefs(f)}});
+
 /* ---- Discord-style fancy letters (Unicode): bold sans + italic sans ---- */
 const fancy=(s,A,a,dg)=>[...s].map(ch=>{const c=ch.codePointAt(0);
  if(c>=65&&c<=90)return String.fromCodePoint(A+c-65);
@@ -1015,7 +1065,7 @@ function fmtText(){
  const items=cart.map((l,i)=>`${i+1}. ${l.name} - ${money(lineTot(l))}`+l.subs.map(s=>`\n   • ${s.t}${nz(s.a)?' (+'+money(s.a)+')':''}`).join('')).join('\n')||'(none)';
  const staff=S.staff?(S.staff.label||S.staff.name):'-';
  const dline=d?`${MB('Subtotal:')} ${money(sub)}\n${MB(OFFER_NAME)} ${MI('('+PCT+'% off):')} -${money({usd:sub.usd*d,php:sub.php*d})}\n`:'';
- return `:ARMOR: ${MB('Player Name:')}\n${T}${v($('#pn').value)}${T}\n${S.pay&&S.pay.emoji?S.pay.emoji+' ':''}${MB('Payment:')}\n${T}${S.pay?S.pay.name:'-'}${T}\n:ekkolock: ${MB('Staff:')}\n${T}${staff}${T}\n:iirewards: ${MB('Items:')}\n${T}\n${items}\n${T}\n${dline}## ${MB('Total:')} ${usd(fin)} | ${peso(fin)}\n${MB('Theme/Colors:')}\n${T}${v(themeTxt())}${T}\n${MB('References:')} ${MI('(Please send images in Discord.)')}\n${T}${v($('#rf').value)}${T}\n${MB('Files Provided:')} ${S.files?'Yes (will upload in Discord)':'No'}`;
+ return `:ARMOR: ${MB('Player Name:')}\n${T}${v($('#pn').value)}${T}\n${S.pay&&S.pay.emoji?S.pay.emoji+' ':''}${MB('Payment:')}\n${T}${S.pay?S.pay.name:'-'}${T}\n:ekkolock: ${MB('Staff:')}\n${T}${staff}${T}\n:iirewards: ${MB('Items:')}\n${T}\n${items}\n${T}\n${dline}## ${MB('Total:')} ${usd(fin)} | ${peso(fin)}\n${MB('Theme/Colors:')}\n${T}${v(themeTxt())}${T}\n${MB('References:')}\n${T}${v($('#rf').value)}${T}${refLinks()}\n${MB('Files Provided:')} ${S.files?'Yes (will upload in Discord)':'No'}`;
 }
 
 /* ---- render the format like Discord shows it ---- */
@@ -1082,6 +1132,9 @@ function validate(){
  if(!$('#pn').value.trim())errs.push(['Please enter your Player Name.',$('#pn')]);
  if(needStaff()&&!S.staff)errs.push(['Please choose who will make your items.',$('#staff')]);
  if(!S.pay)errs.push(['Please choose a payment method.',$('#pay')]);
+ if(REFS.some(r=>r.state==='up'))errs.push(['Your reference images are still uploading. Please wait a moment.',$('#rbox')]);
+ else if(REFS.some(r=>r.state==='err'))errs.push(['Remove the reference image that failed (×) or add it again.',$('#rbox')]);
+ else if(!$('#rf').value.trim()&&!REFS.length)errs.push(['Please add a reference: write something or add at least 1 image.',$('#rbox')]);
  if(errs.length){
   errs.forEach(([,el])=>{el.classList.remove('err');void el.offsetWidth;el.classList.add('err')});
   toast(errs[0][0]);errs[0][1].scrollIntoView({block:'center',behavior:'smooth'});return false;
@@ -1098,7 +1151,7 @@ $('#copy').onclick=()=>{
 };
 
 /* ---------- RECEIPT (PNG, parchment scroll look, same fonts as the page) ----------
-   1920x1080 light-weight burnt scroll with a red ribbon (no blur effects, so it renders fast). Long orders auto-shrink / split into columns. */
+   1920x1080 aged scroll with a red wax seal + ribbon tails. Long orders auto-shrink / split into columns / extra scrolls. */
 async function buildReceipt(){
  try{await Promise.all(['800 24px Cinzel','600 16px Cinzel','400 16px Lora','600 16px Lora','italic 400 16px Lora'].map(f=>document.fonts.load(f)))}catch(e){}
  const W=1920,H=1080,frames=[];
@@ -1144,23 +1197,6 @@ async function buildReceipt(){
   x.beginPath();x.moveTo(pts[0][0],pts[0][1]);pts.forEach(p=>x.lineTo(p[0],p[1]));x.closePath();x.strokeStyle='rgba(90,45,10,.5)';x.lineWidth=8;x.stroke();
  };
 
- /* ---- red satin ribbon pinned on the left ---- */
- const ribbon=()=>{
-  const rx=96,rw=72,rb=1006;
-  x.save();x.shadowColor='rgba(40,10,5,.5)';x.shadowBlur=16;x.shadowOffsetX=6;x.shadowOffsetY=3;
-  x.beginPath();x.moveTo(rx,-10);x.lineTo(rx+rw,-10);x.lineTo(rx+rw,rb);x.lineTo(rx+rw/2,rb-44);x.lineTo(rx,rb);x.closePath();
-  const g=x.createLinearGradient(rx,0,rx+rw,0);g.addColorStop(0,'#650910');g.addColorStop(.2,'#B3121A');g.addColorStop(.5,'#DB2D33');g.addColorStop(.8,'#B3121A');g.addColorStop(1,'#650910');
-  x.fillStyle=g;x.fill();x.restore();
-  x.save();x.beginPath();x.moveTo(rx,-10);x.lineTo(rx+rw,-10);x.lineTo(rx+rw,rb);x.lineTo(rx+rw/2,rb-44);x.lineTo(rx,rb);x.closePath();x.clip();
-  x.fillStyle='rgba(255,205,195,.16)';x.fillRect(rx+rw*.34,0,9,H);
-  for(let y0=140;y0<H;y0+=230){const fg=x.createLinearGradient(0,y0,0,y0+60);fg.addColorStop(0,'rgba(0,0,0,0)');fg.addColorStop(.5,'rgba(60,0,5,.16)');fg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=fg;x.fillRect(rx,y0,rw,60)}
-  x.restore();
-  x.strokeStyle='#E9C860';x.lineWidth=2;x.setLineDash([9,7]);
-  [rx+9,rx+rw-9].forEach(sx=>{x.beginPath();x.moveTo(sx,0);x.lineTo(sx,rb-12);x.stroke()});x.setLineDash([]);
-  const cx=rx+rw/2,cy=70,sg=x.createRadialGradient(cx-4,cy-4,2,cx,cy,16);sg.addColorStop(0,'#FFF1B0');sg.addColorStop(.6,'#C99213');sg.addColorStop(1,'#6B4A08');
-  x.fillStyle=sg;x.beginPath();x.arc(cx,cy,15,0,7);x.fill();x.strokeStyle='rgba(60,35,0,.7)';x.lineWidth=1.5;x.stroke();
-  x.fillStyle='rgba(80,50,0,.55)';x.beginPath();x.arc(cx,cy,5,0,7);x.fill();
- };
  /* ---- border + corner ornaments ---- */
  const chrome=()=>{
   x.strokeStyle=CR;x.lineWidth=3;x.strokeRect(34,34,W-68,H-68);
@@ -1173,8 +1209,7 @@ async function buildReceipt(){
    dia(0,0,11,CR);dia(0,0,5,'#E9C860');dia(78,0,5,GD);dia(0,78,5,GD);
    x.restore();
   });
-  ribbon();
- };
+  };
  const orn=(y0,x0,x1)=>{
   const mid=(x0+x1)/2;x.strokeStyle=GD;x.lineWidth=1.5;
   x.beginPath();x.moveTo(x0,y0);x.lineTo(mid-34,y0);x.moveTo(mid+34,y0);x.lineTo(x1,y0);x.stroke();
@@ -1212,7 +1247,7 @@ async function buildReceipt(){
  const pm=a=>usd(a)+' | '+peso(a);
  const now=new Date(), z=n=>String(n).padStart(2,'0');
  const no='LYR-'+now.getFullYear()+z(now.getMonth()+1)+z(now.getDate())+'-'+z(now.getHours())+z(now.getMinutes())+z(now.getSeconds());
- const CX0=260,CX1=1830,CMID=(CX0+CX1)/2;
+ const CX0=110,CX1=1810,CMID=(CX0+CX1)/2;
 
  /* ---- item list (inventory-slot style rows) ---- */
  const measure=(e,cw,s)=>{
@@ -1280,8 +1315,8 @@ async function buildReceipt(){
   });
  }
 
- panel(CX0+480,290,1090,572,'QUEST ITEMS',cart.length+' item'+(cart.length===1?'':'s'));
- const LX=CX0+504,LY=355,LW=1042,LH=485;
+ panel(CX0+480,290,CX1-CX0-480,572,'QUEST ITEMS',cart.length+' item'+(cart.length===1?'':'s'));
+ const LX=CX0+504,LY=355,LW=CX1-CX0-528,LH=485;
  const CFG=[[1,1],[1,.9],[1,.8],[1,.7],[2,.9],[2,.8],[2,.7],[2,.62]];
  let cfg=CFG.find(([c,s])=>flow(list,0,LX,LY,LW,LH,c,s,false)>=list.length)||CFG[CFG.length-1];
  let next=flow(list,0,LX,LY,LW,LH,cfg[0],cfg[1],true);
@@ -1291,7 +1326,7 @@ async function buildReceipt(){
  const nY=898;
  ls(3);T('TERMS',F(800,15),CR,CX0,nY);ls(0);
  ['No refunds once development has started.','2 minor revisions included.','All creations need staff approval.'].forEach((t,i)=>T('◆ '+t,L(400,18,1),'#5a3a1a',CX0,nY+30+i*27));
- const sgx=800;
+ const sgx=CX0+690;
  T('Thank you for your order!',L(400,18,1),BR,sgx,nY+8,'center');
  x.strokeStyle=BR;x.lineWidth=1;x.beginPath();x.moveTo(sgx-110,nY+62);x.lineTo(sgx+110,nY+62);x.stroke();
  T('Ekko',F(800,26),CR,sgx,nY+92,'center');T('Owner',F(600,14),BR,sgx,nY+112,'center');
@@ -1414,7 +1449,7 @@ async function saveOrder(){
  const payload={player_name:$('#pn').value.trim(),payment:S.pay?S.pay.name:'',
   staff_choice:S.staff?(S.staff.label||S.staff.name):'',discount_pct:d?PCT:0,
   subtotal_usd:r2(sub.usd),total_usd:r2(fin.usd),total_php:Math.round(fin.php),rate:RATE,
-  boost_usd:r2(items.reduce((a,i)=>a+i.boost_usd,0)),theme:themeTxt(),refs:$('#rf').value.trim(),
+  boost_usd:r2(items.reduce((a,i)=>a+i.boost_usd,0)),theme:themeTxt(),refs:[$('#rf').value.trim(),...refUrls()].filter(Boolean).join('\n'),
   files_provided:!!S.files,items};
  try{
   const {error}=await sb.rpc('submit_order',{p:payload});
