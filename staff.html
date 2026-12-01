@@ -1607,10 +1607,11 @@ function buildSettings(warn){
    ===================================================================== */
 const SFX=(()=>{
  let ac,master,armed=false,last=-1,muted=store.get('lyr-snd')==='off',vol=(()=>{const v=parseInt(store.get('lyr-vol'),10);return v>=0&&v<=200?v:100})();
- const BASE=6;   // 100% is now much louder; 200% doubles it again (a compressor stops it from clipping)
+ const BASE=4;   // soft bassy tones: 100% is comfortable, 200% doubles it (a gentle compressor keeps it smooth)
  const out=()=>{ctx();return master};
- const SC=[523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5,1174.66];
- const ctx=()=>{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=8;master.gain.value=vol/100*BASE;master.connect(c);c.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac};
+ const SC=[110,123.47,146.83,164.81,196,220,246.94,293.66];   // low A-minor pentatonic-ish notes, warm and bassy
+ const ctx=()=>{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();const c=ac.createDynamicsCompressor();c.threshold.value=-18;c.ratio.value=3;c.knee.value=24;c.attack.value=.02;c.release.value=.3;master.gain.value=vol/100*BASE;master.connect(c);c.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac};
+ const soft=(f,d,vol)=>{try{const a=ctx(),t=a.currentTime,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();o.type='sine';o2.type='sine';o.frequency.setValueAtTime(f*1.03,t);o.frequency.exponentialRampToValueAtTime(f,t+.12);o2.frequency.value=f/2;lp.type='lowpass';lp.frequency.value=700;lp.Q.value=.3;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(out());o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}catch(e){}};
  const tone=(f,d,type,vol,slide)=>{try{const a=ctx(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out());o.start(t);o.stop(t+d)}catch(e){}};
  addEventListener('pointerdown',e=>{armed=true;const b=e.target.closest('button,a');if(b&&!b.disabled&&!b.classList.contains('nv'))api.click()},{passive:true});
  const api={
@@ -1618,11 +1619,12 @@ const SFX=(()=>{
   vol:()=>vol,
   setVol(v){vol=v;store.set('lyr-vol',String(v));if(master)master.gain.value=v/100*BASE},
   set(m){muted=m;store.set('lyr-snd',m?'off':'on')},
-  click(){if(muted||!vol||!armed)return;let n;do{n=Math.random()*SC.length|0}while(n===last);last=n;const f=SC[n]*(Math.random()<.25?.5:1),up=Math.random()<.5;tone(f,.11,'triangle',.09,f*(up?1.07:.93));tone(f*2,.07,'sine',.03)},
-  swoosh(up){if(muted||!vol||!armed)return;try{const a=ctx(),t=a.currentTime,n=Math.floor(a.sampleRate*.3),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
-   const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;f.type='bandpass';f.Q.value=.8;
-   f.frequency.setValueAtTime(up?450:2200,t);f.frequency.exponentialRampToValueAtTime(up?2400:420,t+.26);
-   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.07);g.gain.exponentialRampToValueAtTime(.0001,t+.28);
+  click(){if(muted||!vol||!armed)return;let n;do{n=Math.random()*SC.length|0}while(n===last);last=n;soft(SC[n],.42,.16)},
+  swoosh(up){if(muted||!vol||!armed)return;try{const a=ctx(),t=a.currentTime,L=.9,n=Math.floor(a.sampleRate*L),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);let b0=0,b1=0;
+   for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.97*b0+.03*w;b1=.9*b1+.1*b0;d[i]=b1*9}   // brown-ish noise = soft wind
+   const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;f.type='lowpass';f.Q.value=.7;
+   f.frequency.setValueAtTime(up?160:700,t);f.frequency.exponentialRampToValueAtTime(up?700:160,t+.7);
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+.22);g.gain.exponentialRampToValueAtTime(.0001,t+.8);
    src.connect(f);f.connect(g);g.connect(out());src.start(t)}catch(e){}}
  };
  return api;
