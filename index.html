@@ -1472,6 +1472,12 @@ try{ if(window.supabase && !SB_URL.includes('PASTE')) sb=window.supabase.createC
 
 /* ---- save the order (runs after Copy List Format / Print Receipt passes validation) ---- */
 let savedKey='';
+/* ---- buyer country (2-letter code only). IP lookup first, browser language as backup. Sent with orders / print logs / reservations so staff can see the flag. ---- */
+let COUNTRY='';
+(async()=>{
+ try{const j=await (await fetch('https://api.country.is/')).json(); if(/^[A-Z]{2}$/.test(j.country))COUNTRY=j.country}catch(e){}
+ if(!COUNTRY){const m=(navigator.language||'').match(/-([A-Za-z]{2})$/); if(m)COUNTRY=m[1].toUpperCase()}
+})();
 async function saveOrder(){
  if(!sb||!cart.length)return;
  const key=fmtText(); if(key===savedKey)return;            // no duplicates if they click twice
@@ -1482,7 +1488,7 @@ async function saveOrder(){
    boost_label:bs.map(s=>s.t).join(', '),boost_usd:r2(bs.reduce((a,s)=>a+U(s.a),0)),
    options:l.subs.map(s=>({t:s.t,usd:r2(U(s.a))})),line_usd:r2(U(lineTot(l)))};
  });
- const payload={player_name:$('#pn').value.trim(),payment:S.pay?S.pay.name:'',
+ const payload={player_name:$('#pn').value.trim(),country:COUNTRY,payment:S.pay?S.pay.name:'',
   staff_choice:S.staff?(S.staff.label||S.staff.name):'',discount_pct:d?PCT:0,
   subtotal_usd:r2(sub.usd),total_usd:r2(fin.usd),total_php:Math.round(fin.php),rate:RATE,
   boost_usd:r2(items.reduce((a,i)=>a+i.boost_usd,0)),theme:themeTxt(),refs:[$('#rf').value.trim(),...refUrls()].filter(Boolean).join('\n'),
@@ -1500,7 +1506,7 @@ async function logPrint(){
  const sub=tot(cart.map(lineTot)), d=discOf(), fin=net(sub,d), r2=n=>Math.round(n*100)/100;
  const items=cart.map(l=>({name:l.name,category:l.cat||'',
   options:l.subs.map(s=>({t:s.t,usd:r2(U(s.a))})),line_usd:r2(U(lineTot(l)))}));
- const payload={player_name:$('#pn').value.trim(),payment:S.pay?S.pay.name:'',staff_choice:S.staff?(S.staff.label||S.staff.name):'',
+ const payload={player_name:$('#pn').value.trim(),country:COUNTRY,payment:S.pay?S.pay.name:'',staff_choice:S.staff?(S.staff.label||S.staff.name):'',
   discount_pct:d?PCT:0,subtotal_usd:r2(sub.usd),total_usd:r2(fin.usd),total_php:Math.round(fin.php),
   theme:themeTxt(),items};
  try{const {error}=await sb.rpc('log_print',{p:payload}); if(error)throw error}
@@ -1577,7 +1583,7 @@ function rvValid(){
 async function rvSave(){
  if(!sb)return; const d=rvData(),key=rvText(); if(key===rvKey)return;      // no duplicates if they click twice
  try{
-  const {error}=await sb.rpc('log_reservation',{p:{ign:d.ign,discord:d.discord,payment:d.pay,item:d.item,qty:d.qty,unit_usd:d.unit,total_usd:Math.round(d.unit*d.qty*100)/100}});
+  const {error}=await sb.rpc('log_reservation',{p:{ign:d.ign,country:COUNTRY,discord:d.discord,payment:d.pay,item:d.item,qty:d.qty,unit_usd:d.unit,total_usd:Math.round(d.unit*d.qty*100)/100}});
   if(error)throw error; rvKey=key;
  }catch(e){console.warn('Reservation not saved:',e)}
 }
