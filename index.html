@@ -1370,7 +1370,7 @@ $('#rcpt').onclick=async()=>{
   const u=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=u;a.download='Lyrium-Receipt-'+($('#pn').value.trim().replace(/[^A-Za-z0-9_-]/g,'')||'order')+'.png';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-  logPrint();   // record this print in the staff panel (anonymous)
+  logPrint();   // record this print in the staff panel (with Player Name)
   toast('Receipt downloaded!',true);
  }catch(e){toast('Could not make the receipt. Please try again.')}
  btn.disabled=false;
@@ -1458,13 +1458,13 @@ async function saveOrder(){
 }
 
 /* ---- print log: every time Print Receipt (PNG) is used, the current View Order list is recorded.
-   The player name is NOT sent. Staff panel shows an anonymous label (PlayerA, PlayerB, ...). ---- */
+   The in-game Player Name is sent so staff can approve / cancel each log. ---- */
 async function logPrint(){
  if(!sb||!cart.length)return;
  const sub=tot(cart.map(lineTot)), d=discOf(), fin=net(sub,d), r2=n=>Math.round(n*100)/100;
  const items=cart.map(l=>({name:l.name,category:l.cat||'',
   options:l.subs.map(s=>({t:s.t,usd:r2(U(s.a))})),line_usd:r2(U(lineTot(l)))}));
- const payload={payment:S.pay?S.pay.name:'',staff_choice:S.staff?(S.staff.label||S.staff.name):'',
+ const payload={player_name:$('#pn').value.trim(),payment:S.pay?S.pay.name:'',staff_choice:S.staff?(S.staff.label||S.staff.name):'',
   discount_pct:d?PCT:0,subtotal_usd:r2(sub.usd),total_usd:r2(fin.usd),total_php:Math.round(fin.php),
   theme:themeTxt(),items};
  try{const {error}=await sb.rpc('log_print',{p:payload}); if(error)throw error}
