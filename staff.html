@@ -1,4 +1,21 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* ---------- smooth pop + fade-in on every transition ---------- */
+:root{--ease-pop:cubic-bezier(.22,.9,.28,1)}
+@keyframes pgin{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+[data-pg]:not([hidden]){animation:pgin .45s var(--ease-pop) both}
+.scrim:not([hidden]),.ovl{animation:fadein .25s ease both}
+.cdlg,.mbox,.dlg{animation:pop .3s var(--ease-pop) both}
+.setpanel:not([hidden]){animation:pop .28s var(--ease-pop) both;transform-origin:top right}
+.pane:not([hidden]){animation:pgin .35s var(--ease-pop) both}
+.drawer{transition:transform .38s var(--ease-pop),opacity .3s ease,visibility 0s .38s;opacity:0}
+.drawer.open{transition:transform .38s var(--ease-pop),opacity .3s ease,visibility 0s;opacity:1}
+.ord .o,.vr,.rank,.lgi,.tile{animation:pop .4s var(--ease-pop) both}
+.side .nv.on{animation:fadein .3s ease both}
+.wmap .tip,.chart .tip{animation:pop .18s var(--ease-pop) both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
 <title>Lyrium Staff Panel</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
@@ -1620,12 +1637,7 @@ const SFX=(()=>{
   setVol(v){vol=v;store.set('lyr-vol',String(v));if(master)master.gain.value=v/100*BASE},
   set(m){muted=m;store.set('lyr-snd',m?'off':'on')},
   click(){if(muted||!vol||!armed)return;let n;do{n=Math.random()*SC.length|0}while(n===last);last=n;soft(SC[n],.42,.16)},
-  swoosh(up){if(muted||!vol||!armed)return;try{const a=ctx(),t=a.currentTime,L=.9,n=Math.floor(a.sampleRate*L),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);let b0=0,b1=0;
-   for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.97*b0+.03*w;b1=.9*b1+.1*b0;d[i]=b1*9}   // brown-ish noise = soft wind
-   const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;f.type='lowpass';f.Q.value=.7;
-   f.frequency.setValueAtTime(up?160:700,t);f.frequency.exponentialRampToValueAtTime(up?700:160,t+.7);
-   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+.22);g.gain.exponentialRampToValueAtTime(.0001,t+.8);
-   src.connect(f);f.connect(g);g.connect(out());src.start(t)}catch(e){}}
+  swoosh(){}   // transition sound removed on purpose; only the soft click remains
  };
  return api;
 })();
