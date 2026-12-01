@@ -560,6 +560,8 @@ window.GL=(function(){
       <button class="btn" id="sOn" type="button" aria-pressed="true">On</button>
       <button class="btn" id="sOff" type="button" aria-pressed="false">Off</button>
     </div>
+    <div class="lbl2">Volume <b id="volTxt" style="color:var(--a1)">100%</b></div>
+    <input type="range" id="vol" min="0" max="200" step="5" value="100" aria-label="Sound effects volume, 0 to 200 percent" style="width:100%;accent-color:var(--a1);margin:0 0 6px;height:22px">
     <div class="swatches" id="sw1"><div class="lbl">Main color</div></div>
     <div class="swatches" id="sw2" style="margin-bottom:0"><div class="lbl">Second color</div></div>
   </section>
@@ -580,7 +582,7 @@ window.GL=(function(){
     </div>
 
     <section class="pane" id="paneLogs">
-      <p class="note" id="plNote">Every time a client presses “Print Receipt (PNG)”, their View Order list is logged here with their Player Name. Press Approve and the items are recorded in Personal Shop / Shared pool automatically. Cancel (or leave pending) and they are not counted.</p>
+      <p class="note" id="plNote">Every time a client presses “Print Receipt (PNG)”, their View Order list is logged here with their Player Name. Press Approve and the items are recorded in Personal Shop / Team revenue automatically. Cancel (or leave pending) and they are not counted.</p>
       <div class="filters">
         <label>Status<select id="plStat"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select></label>
         <button class="btn" id="plRefresh" type="button">Refresh</button>
@@ -591,7 +593,7 @@ window.GL=(function(){
     </section>
 
     <section class="pane" id="paneRes" hidden>
-      <p class="note">Store reservations (Limited Package, Classic Package, Limited Boosted Weapon) from the shop. Uses the date range above. Approve to add them to the Shared pool automatically.</p>
+      <p class="note">Store reservations (Limited Package, Classic Package, Limited Boosted Weapon) from the shop. Uses the date range above. Approve to add them to the team revenue automatically.</p>
       <div class="filters">
         <label>Status<select id="rsStat"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select></label>
         <button class="btn" id="rsRefresh" type="button">Refresh</button>
@@ -636,7 +638,7 @@ window.GL=(function(){
 
   <section class="tiles" data-pg="pay">
     <div class="tile v-own"><div class="ic"><svg><use href="#i-wallet"/></svg></div><div><b id="tEkko">₱0</b><span>Ekko only</span></div></div>
-    <div class="tile"><div class="ic"><svg><use href="#i-users"/></svg></div><div><b id="tPool">₱0</b><span>Shared pool</span></div></div>
+    <div class="tile"><div class="ic"><svg><use href="#i-users"/></svg></div><div><b id="tPool">₱0</b><span>Team revenue</span></div></div>
     <div class="tile"><div class="ic"><svg><use href="#i-minus"/></svg></div><div><b id="tDed">₱0</b><span>Deductions</span></div></div>
     <div class="tile"><div class="ic two"><svg><use href="#i-split"/></svg></div><div><b id="tLeft">₱0</b><span>Left to split</span></div></div>
     <div class="tile"><div class="ic two"><svg><use href="#i-coin"/></svg></div><div><b id="tShare">₱0</b><span>Each share (÷3)</span></div></div>
@@ -650,7 +652,7 @@ window.GL=(function(){
       <div class="chart" id="chOwn"></div>
     </section>
     <section class="card">
-      <div class="ch"><div class="ic two"><svg><use href="#i-map"/></svg></div><h2>Shared pool sales</h2><span class="tag" id="chPoolTag"></span></div>
+      <div class="ch"><div class="ic two"><svg><use href="#i-map"/></svg></div><h2>Team revenue by month</h2><span class="tag" id="chPoolTag"></span></div>
       <p class="note">Total sales per month from Classes, Custom Maps and Store (Done only).</p>
       <div class="chart" id="chPool"></div>
     </section>
@@ -665,16 +667,16 @@ window.GL=(function(){
     </section>
 
     <section class="card">
-      <div class="ch"><div class="ic two"><svg><use href="#i-map"/></svg></div><h2>Shared pool</h2><span class="tag">Sancty · Kaioken · Ekko</span></div>
+      <div class="ch"><div class="ic two"><svg><use href="#i-map"/></svg></div><h2>Team revenue</h2><span class="tag">Sancty · Kaioken · Ekko</span></div>
       <p class="note">Classes, Custom Maps and Store sales, recorded automatically from Done Order Logs (fully paid) in the date range set in the Order Logs panel. Deductions come off first, then the rest is split 3 ways.</p>
       <div id="poolRows"></div>
-      <div class="total"><span>Shared pool total</span><b id="poolTotal">₱0</b></div>
+      <div class="total"><span>Team revenue total</span><b id="poolTotal">₱0</b></div>
     </section>
   </div>
 
   <div class="two-col" data-pg="pay">
     <section class="card">
-      <div class="ch"><div class="ic"><svg><use href="#i-cut"/></svg></div><h2>Deductions</h2><span class="tag">Taken from the pool first</span></div>
+      <div class="ch"><div class="ic"><svg><use href="#i-cut"/></svg></div><h2>Deductions</h2><span class="tag">Taken from team revenue first</span></div>
       <p class="note">Paid in this order before the 3-way split. Enter amounts in ₱ (PHP); the dollar value shows under each name.</p>
       <div id="dedRows"></div>
       <div id="warn"></div>
@@ -717,13 +719,13 @@ window.GL=(function(){
     <div class="lg" id="legend"></div>
   </section>
 
-  <p class="foot" data-pg="pay">Prices are in USD from the shop, with ₱ converted at the Auto rate (turn it Off with the circle at the top right to use the manual rate from Shop Settings). Personal Shop and Shared pool only count Done (fully paid) Order Logs in the date range set inside the Order Logs panel, using what the client actually paid (discounts included). Deductions are entered in ₱.</p>
+  <p class="foot" data-pg="pay">Prices are in USD from the shop, with ₱ converted at the Auto rate (turn it Off with the circle at the top right to use the manual rate from Shop Settings). Personal Shop and team revenue only count Done (fully paid) Order Logs in the date range set inside the Order Logs panel, using what the client actually paid (discounts included). Deductions are entered in ₱.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 let ROLE='staff';   // restricted by default; becomes 'owner' only after the server confirms
-let VIEW='team';    // 'owner' (everything) | 'team' (shared pool only)
+let VIEW='team';    // 'owner' (everything) | 'team' (team revenue only)
 function showOwn(){return ROLE==='owner'&&VIEW==='owner'}
 const setH=(id,v)=>{const e=document.querySelector(id);if(e)e.innerHTML=v};
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -869,7 +871,7 @@ function calc(){
   const share=left/3, dedTotal=paid.reduce((a,b)=>a+b,0), grand=ekko+share;
   setH('#tEkko',both(ekko)); $('#tPool').innerHTML=both(pool); $('#tDed').innerHTML=both(dedTotal);
   $('#tLeft').innerHTML=both(left); $('#tShare').innerHTML=both(share); setH('#tGrand',both(grand));
-  $('#warn').innerHTML=short>0?`<div class="warn">The pool is ${U(short)} (${PH(short)}) short of the fixed deductions. They are paid in order until the pool runs out, so nothing is left to split.</div>`:'';
+  $('#warn').innerHTML=short>0?`<div class="warn">Team revenue is ${U(short)} (${PH(short)}) short of the fixed deductions. They are paid in order until team revenue runs out, so nothing is left to split.</div>`:'';
   $('#bkEkko').innerHTML=rankList([
     {n:'Ekko',s:showOwn()?'Personal Shop + 1/3 of pool':'1/3 of pool',v:grand,c:'var(--p-ekko)'}
   ]);
@@ -903,7 +905,7 @@ function receipt(o){
     if(!LN.ekko.length) out.push('(none)');
     out.push(dash,ln('Subtotal',o.ekko),'');
   }
-  out.push(dbl,'SHARED POOL');
+  out.push(dbl,'TEAM REVENUE');
   LN.pool.forEach(l=>out.push(ln(l.n+' x'+l.q,l.u)));
   if(!LN.pool.length) out.push('(none)');
   out.push(dash,ln('Pool total',o.pool));
@@ -1007,7 +1009,7 @@ function exportXLSX(){
   if(showOwn()){ head('EKKO ONLY (PERSONAL SHOP)');
   LN.ekko.forEach(l=>money(l.n,l.u,false,l.q)); money('Subtotal',o.ekko,true);
   rows.push([]); }
-  head('SHARED POOL');
+  head('TEAM REVENUE');
   LN.pool.forEach(l=>money(l.n,l.u,false,l.q)); money('Pool total',o.pool,true);
   DEDS.forEach((d,i)=>money('- '+d.k+' ('+d.role+')',-o.paid[i],false));
   money('Left to split',o.left,true); money('Each share (/3)',o.share,false);
@@ -1046,7 +1048,7 @@ function setView(v){
  document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  const g=document.querySelector('.two-col'); if(g)g.style.gridTemplateColumns=(v==='team')?'1fr':'';
  const sc=$('#bkEkko').previousElementSibling; if(sc)sc.textContent=showOwn()?'Ekko only':'Ekko';
- const ey=document.querySelector('.hero .eyebrow'); if(ey)ey.textContent=v==='team'?'Staff Team · shared pool':'Payout calculator';
+ const ey=document.querySelector('.hero .eyebrow'); if(ey)ey.textContent=v==='team'?'Staff Team · team revenue':'Payout calculator';
  calc(); window.scrollTo(0,0);
  if(typeof renderLogs==='function')renderLogs();
 }
@@ -1119,13 +1121,13 @@ $('#oRefresh').onclick=loadOrders;['#oFrom','#oTo','#oStat'].forEach(x=>$(x).add
 
 /* =====================================================================
    PRINT LOGS — one entry every time a client prints the PNG receipt
-   Owner view  = everything (Personal Shop + Shared pool items)
-   Staff view  = Shared pool items only (the server filters it too)
+   Owner view  = everything (Personal Shop + Team revenue items)
+   Staff view  = Team revenue items only (the server filters it too)
    ===================================================================== */
 function initLogs(){
  const t=new Date(),f=new Date(t.getFullYear(),t.getMonth(),1),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
  $('#plFrom').value=iso(f);$('#plTo').value=iso(t);
- if(ROLE!=='owner')$('#plNote').textContent='Every time a client prints their receipt, the Shared pool items in their order are logged here. Press Approve first, then Done once the client has fully paid. Only Done logs are recorded in the Shared pool.';
+ if(ROLE!=='owner')$('#plNote').textContent='Every time a client prints their receipt, the team revenue items in their order are logged here. Press Approve first, then Done once the client has fully paid. Only Done logs are recorded in the team revenue.';
  $('#plStat').onchange=renderLogs;$('#rsStat').onchange=renderRes;$('#plRefresh').onclick=loadLogs;$('#rsRefresh').onclick=loadRes;['#plFrom','#plTo'].forEach(x=>$(x).addEventListener('change',loadLogs));
  loadLogs();
 }
@@ -1152,8 +1154,8 @@ function renderLogs(){
   const amount=own&&l.total_usd!=null?+l.total_usd:pool*f;
   const d=document.createElement('div');d.className='o '+st;
   d.innerHTML=`<div class="top"><span>${flag(l.country)}${l.player_name?esc(l.player_name):'<i>No name</i>'} <small>#${l.seq}</small></span><span>${both(amount)}</span></div>
-   <small><span class="chip st-${st}">${st}</span> ${new Date(l.created_at).toLocaleString()}${own?` · ${esc(l.payment||'-')} · Staff: ${esc(l.staff_choice||'-')}`:' · Shared pool items only'}${+l.discount_pct?` · ${+l.discount_pct}% off`:''}</small>
-   <ul>${its.map(i=>`<li>${esc(i.name)} — $${(+i.line_usd).toFixed(2)}${own?` <small>[${POOL_CATS.includes(i.category)?'Shared pool':'Personal shop'}]</small>`:''}${(i.options&&i.options.length)?`<br><small>${i.options.map(o=>esc(o.t)).join(' · ')}</small>`:''}</li>`).join('')}</ul>
+   <small><span class="chip st-${st}">${st}</span> ${new Date(l.created_at).toLocaleString()}${own?` · ${esc(l.payment||'-')} · Staff: ${esc(l.staff_choice||'-')}`:' · team revenue items only'}${+l.discount_pct?` · ${+l.discount_pct}% off`:''}</small>
+   <ul>${its.map(i=>`<li>${esc(i.name)} — $${(+i.line_usd).toFixed(2)}${own?` <small>[${POOL_CATS.includes(i.category)?'Team revenue':'Personal shop'}]</small>`:''}${(i.options&&i.options.length)?`<br><small>${i.options.map(o=>esc(o.t)).join(' · ')}</small>`:''}</li>`).join('')}</ul>
    <div class="acts"><button class="btn${st==='pending'?' main':''}" data-st="approved" data-seq="${l.seq}" type="button"${st!=='pending'?' disabled':''}>Approve</button>${st==='approved'?`<button class="btn main" data-st="done" data-seq="${l.seq}" type="button" title="Mark as Done once fully paid. Only Done orders are recorded in the payout.">Done</button>`:''}<button class="btn" data-st="cancelled" data-seq="${l.seq}" type="button"${st==='cancelled'||st==='done'?' disabled':''}>Cancel</button>${st!=='pending'?`<button class="btn" data-st="pending" data-seq="${l.seq}" type="button">Undo</button>`:''}${ROLE==='owner'?`<button class="btn" data-pldel="${l.seq}" type="button">Delete</button>`:''}</div>`;
   list.append(d);
  });
@@ -1173,7 +1175,7 @@ $('#plList').addEventListener('click',async e=>{
  if(error)$('#msg').textContent='Delete failed: '+error.message; loadLogs(); loadHistory();
 });
 
-/* ---- Store reservations: own logs, Approve / Cancel, approved ones go to the Shared pool ---- */
+/* ---- Store reservations: own logs, Approve / Cancel, approved ones go to the team revenue ---- */
 async function loadRes(){
  $('#rsList').innerHTML='<p class="note">Loading…</p>';
  const iso=(v,end)=>v?new Date(v+(end?'T23:59:59':'T00:00:00')).toISOString():null;
@@ -1228,7 +1230,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.classList.co
 
 /* =====================================================================
    MONTHLY SALES CHARTS — last 12 months, approved only (same math as the payout)
-   Personal Shop = owner only. Shared pool = everyone.
+   Personal Shop = owner only. Team revenue = everyone.
    ===================================================================== */
 async function loadHistory(){
  if(!sb)return;
@@ -1604,25 +1606,32 @@ function buildSettings(warn){
    SOUND: random note on every click, soft swoosh on every open/close/page change
    ===================================================================== */
 const SFX=(()=>{
- let ac,armed=false,last=-1,muted=store.get('lyr-snd')==='off';
+ let ac,master,armed=false,last=-1,muted=store.get('lyr-snd')==='off',vol=(()=>{const v=parseInt(store.get('lyr-vol'),10);return v>=0&&v<=200?v:100})();
+ const BASE=6;   // 100% is now much louder; 200% doubles it again (a compressor stops it from clipping)
+ const out=()=>{ctx();return master};
  const SC=[523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5,1174.66];
- const ctx=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
- const tone=(f,d,type,vol,slide)=>{try{const a=ctx(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}};
+ const ctx=()=>{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=8;master.gain.value=vol/100*BASE;master.connect(c);c.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac};
+ const tone=(f,d,type,vol,slide)=>{try{const a=ctx(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out());o.start(t);o.stop(t+d)}catch(e){}};
  addEventListener('pointerdown',e=>{armed=true;const b=e.target.closest('button,a');if(b&&!b.disabled&&!b.classList.contains('nv'))api.click()},{passive:true});
  const api={
   muted:()=>muted,
+  vol:()=>vol,
+  setVol(v){vol=v;store.set('lyr-vol',String(v));if(master)master.gain.value=v/100*BASE},
   set(m){muted=m;store.set('lyr-snd',m?'off':'on')},
-  click(){if(muted||!armed)return;let n;do{n=Math.random()*SC.length|0}while(n===last);last=n;const f=SC[n]*(Math.random()<.25?.5:1),up=Math.random()<.5;tone(f,.09,'triangle',.05,f*(up?1.07:.93));tone(f*2,.06,'sine',.015)},
-  swoosh(up){if(muted||!armed)return;try{const a=ctx(),t=a.currentTime,n=Math.floor(a.sampleRate*.3),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  click(){if(muted||!vol||!armed)return;let n;do{n=Math.random()*SC.length|0}while(n===last);last=n;const f=SC[n]*(Math.random()<.25?.5:1),up=Math.random()<.5;tone(f,.11,'triangle',.09,f*(up?1.07:.93));tone(f*2,.07,'sine',.03)},
+  swoosh(up){if(muted||!vol||!armed)return;try{const a=ctx(),t=a.currentTime,n=Math.floor(a.sampleRate*.3),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
    const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;f.type='bandpass';f.Q.value=.8;
    f.frequency.setValueAtTime(up?450:2200,t);f.frequency.exponentialRampToValueAtTime(up?2400:420,t+.26);
-   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.07);g.gain.exponentialRampToValueAtTime(.0001,t+.28);
-   src.connect(f);f.connect(g);g.connect(a.destination);src.start(t)}catch(e){}}
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.07);g.gain.exponentialRampToValueAtTime(.0001,t+.28);
+   src.connect(f);f.connect(g);g.connect(out());src.start(t)}catch(e){}}
  };
  return api;
 })();
 (function(){const on=$('#sOn'),off=$('#sOff'),sync=()=>{on.setAttribute('aria-pressed',String(!SFX.muted()));off.setAttribute('aria-pressed',String(SFX.muted()))};
- on.onclick=()=>{SFX.set(false);sync();SFX.swoosh(true)};off.onclick=()=>{SFX.set(true);sync()};sync()})();
+ on.onclick=()=>{SFX.set(false);sync();SFX.swoosh(true)};off.onclick=()=>{SFX.set(true);sync()};sync();
+ const v=$('#vol'),t=$('#volTxt'); v.value=SFX.vol(); t.textContent=SFX.vol()+'%';
+ v.oninput=()=>{SFX.setVol(+v.value);t.textContent=v.value+'%'};
+ v.onchange=()=>{if(SFX.muted()&&+v.value>0){SFX.set(false);sync()}SFX.click()}})();
 </script>
 
 </body></html>
