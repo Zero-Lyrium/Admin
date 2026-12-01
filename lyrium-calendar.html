@@ -215,7 +215,7 @@ h1{color:#6E0B10;text-align:center;margin:0 0 2px;font-size:clamp(1.2rem,4.5vw,2
    start & end format: YYYY-MM-DD  (end is optional)
    type: mt | beta | class | lbw | package | limited
    ===================================================== */
-const EVENTS = [
+const DEF_EVENTS = [
   { start:'2026-12-04', end:'2026-12-09', type:'mt',      icon:'🛠', title:'Maintenance',
     note:'Server maintenance. We open on Friday!' },
 
@@ -236,6 +236,10 @@ const EVENTS = [
   { start:'2027-01-09', type:'limited', icon:'👑', title:'First Limited Package (Tier SS)',
     note:'Ichigo Vasto Lorde | Anime Variety' },
 ];
+
+// Events saved in the Staff Panel (Shop Settings > Calendar events) replace the list above
+const CFG=(()=>{try{return JSON.parse(localStorage.getItem('lyr-cfg'))||{}}catch(e){return{}}})();
+let EVENTS = Array.isArray(CFG.events) ? CFG.events : DEF_EVENTS;
 
 // Legend names
 const TYPES = {
@@ -312,6 +316,12 @@ $('#legend').innerHTML = Object.entries(TYPES).map(([t,n]) =>
 $('#prev').onclick = () => { view.m--; if(view.m<1){view.m=12;view.y--} render(); };
 $('#next').onclick = () => { view.m++; if(view.m>12){view.m=1;view.y++} render(); };
 render();
+(async()=>{try{
+ const K='sb_publishable_L-JgodpPKAQoYyGrkbkimw_e1vhQ039';
+ const r=await fetch('https://ayegdpqhtlldbsqjdmcf.supabase.co/rest/v1/rpc/get_site_config',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:'{}'});
+ if(!r.ok)return; const j=await r.json(); localStorage.setItem('lyr-cfg',JSON.stringify(j));
+ if(Array.isArray(j.events)){EVENTS=j.events;render()}
+}catch(e){}})();
 
 /* ---------- background (copied from the shop) ---------- */
 const WALK = [
