@@ -307,6 +307,16 @@ body.view-team .v-own{display:none!important}
     <div class="list" id="plList"></div>
   </section>
 
+  <section class="card ord" id="rsCard">
+    <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Reservations</h2><span class="tag" id="rsTag">0 reservations</span></div>
+    <p class="note">Store reservations (Limited Package, Classic Package, Limited Boosted Weapon) from the shop. Uses the date range of Print logs. Approve to add them to the Shared pool automatically.</p>
+    <div class="filters">
+      <label>Status<select id="rsStat"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="cancelled">Cancelled</option></select></label>
+      <button class="btn" id="rsRefresh" type="button">Refresh</button>
+    </div>
+    <div class="list" id="rsList"></div>
+  </section>
+
   <section class="tiles">
     <div class="tile v-own"><div class="ic"><svg><use href="#i-wallet"/></svg></div><div><b id="tEkko">₱0</b><span>Ekko only</span></div></div>
     <div class="tile"><div class="ic"><svg><use href="#i-users"/></svg></div><div><b id="tPool">₱0</b><span>Shared pool</span></div></div>
@@ -365,7 +375,7 @@ function showOwn(){return ROLE==='owner'&&VIEW==='owner'}
 const setH=(id,v)=>{const e=document.querySelector(id);if(e)e.innerHTML=v};
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const POOL_CATS=['Maps','Store','Classes'];   // everything else is Personal Shop (Ekko only)
-let LOGS=[];
+let LOGS=[], RES=[];
 const SWATCHES = ['pink','green','orange','blue','purple','red','teal','gold']; // names match the --c-name colors above
 const DEDS = [
  {k:'Server',role:'Server funds',amt:3000,c:'var(--p-server)'},
@@ -452,6 +462,10 @@ function approved(){            // lines from approved print logs, net of discou
       const m=isPool?pl:ek, cat=i.category||'Other', k=cat+'|'+i.name, g=m.get(k)||{c:cat,n:i.name,q:0,u:0};
       g.q++; g.u+=(+i.line_usd||0)*f; m.set(k,g);
     });
+  });
+  RES.filter(r=>r.status==='approved').forEach(r=>{
+    const k='Store|'+r.item, g=pl.get(k)||{c:'Store',n:r.item,q:0,u:0};
+    g.q+=+r.qty||0; g.u+=+r.total_usd||0; pl.set(k,g);
   });
   const arr=m=>[...m.values()].sort((a,b)=>a.c.localeCompare(b.c)||a.n.localeCompare(b.n));
   return {ekko:arr(ek),pool:arr(pl)};
@@ -741,10 +755,11 @@ function initLogs(){
  const t=new Date(),f=new Date(t.getFullYear(),t.getMonth(),1),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
  $('#plFrom').value=iso(f);$('#plTo').value=iso(t);
  if(ROLE!=='owner')$('#plNote').textContent='Every time a client prints their receipt, the Shared pool items in their order are logged here. Press Approve to record them in the Shared pool automatically.';
- $('#plStat').onchange=renderLogs;$('#plRefresh').onclick=loadLogs;['#plFrom','#plTo'].forEach(x=>$(x).addEventListener('change',loadLogs));
+ $('#plStat').onchange=renderLogs;$('#rsStat').onchange=renderRes;$('#plRefresh').onclick=loadLogs;$('#rsRefresh').onclick=loadRes;['#plFrom','#plTo'].forEach(x=>$(x).addEventListener('change',loadLogs));
  loadLogs();
 }
 async function loadLogs(){
+ loadRes();
  $('#plList').innerHTML='<p class="note">Loading…</p>';
  const iso=(v,end)=>v?new Date(v+(end?'T23:59:59':'T00:00:00')).toISOString():null;
  const {data,error}=await sb.rpc('list_print_logs',{p_from:iso($('#plFrom').value),p_to:iso($('#plTo').value,true)});
@@ -784,6 +799,43 @@ $('#plList').addEventListener('click',async e=>{
  const b=e.target.closest('[data-pldel]');if(!b||!confirm('Delete print log #'+b.dataset.pldel+' permanently?'))return;
  const {error}=await sb.rpc('delete_print_log',{p_seq:+b.dataset.pldel});
  if(error)$('#msg').textContent='Delete failed: '+error.message; loadLogs();
+});
+
+/* ---- Store reservations: own logs, Approve / Cancel, approved ones go to the Shared pool ---- */
+async function loadRes(){
+ $('#rsList').innerHTML='<p class="note">Loading…</p>';
+ const iso=(v,end)=>v?new Date(v+(end?'T23:59:59':'T00:00:00')).toISOString():null;
+ const {data,error}=await sb.rpc('list_reservations',{p_from:iso($('#plFrom').value),p_to:iso($('#plTo').value,true)});
+ if(error){$('#rsList').innerHTML='<p class="note">Could not load reservations: '+esc(error.message)+'</p>';return}
+ RES=data||[]; renderRes(); calc();
+}
+function renderRes(){
+ const list=$('#rsList'); if(!list)return;
+ const want=$('#rsStat').value, shown=RES.filter(r=>want==='all'||r.status===want);
+ $('#rsTag').textContent=shown.length+' reservation'+(shown.length===1?'':'s');
+ list.innerHTML=shown.length?'':'<p class="note">No reservations in this range.</p>';
+ shown.forEach(r=>{
+  const st=r.status||'pending', d=document.createElement('div'); d.className='o '+st;
+  d.innerHTML=`<div class="top"><span>${esc(r.ign)} <small>Reserved · #${r.id}</small></span><span>${both(+r.total_usd)}</span></div>
+   <small><span class="chip st-${st}">${st}</span> ${new Date(r.created_at).toLocaleString()} · Discord: ${esc(r.discord)} · ${esc(r.payment)}</small>
+   <ul><li>${esc(r.item)} — QTY ${+r.qty}</li></ul>
+   <div class="acts"><button class="btn main" data-rs="approved" data-id="${r.id}" type="button"${st==='approved'?' disabled':''}>Approve</button><button class="btn" data-rs="cancelled" data-id="${r.id}" type="button"${st==='cancelled'?' disabled':''}>Cancel</button>${st!=='pending'?`<button class="btn" data-rs="pending" data-id="${r.id}" type="button">Undo</button>`:''}${ROLE==='owner'?`<button class="btn" data-rsdel="${r.id}" type="button">Delete</button>`:''}</div>`;
+  list.append(d);
+ });
+}
+$('#rsList').addEventListener('click',async e=>{
+ const s=e.target.closest('[data-rs]');
+ if(s){
+  const id=+s.dataset.id, st=s.dataset.rs, r=RES.find(x=>+x.id===id); if(!r)return;
+  if(r.status==='approved'&&st!=='approved'&&!confirm('This reservation is approved. Changing it removes it from the payout totals. Continue?'))return;
+  s.disabled=true;
+  const {error}=await sb.rpc('set_reservation_status',{p_id:id,p_status:st});
+  if(error){$('#msg').textContent='Update failed: '+error.message;s.disabled=false;return}
+  r.status=st; renderRes(); calc(); return;
+ }
+ const b=e.target.closest('[data-rsdel]');if(!b||!confirm('Delete reservation #'+b.dataset.rsdel+' permanently?'))return;
+ const {error}=await sb.rpc('delete_reservation',{p_id:+b.dataset.rsdel});
+ if(error)$('#msg').textContent='Delete failed: '+error.message; loadRes();
 });
 </script>
 
