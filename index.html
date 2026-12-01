@@ -466,7 +466,7 @@ main{padding-top:110px;overflow-x:clip}
   <div class="how"><b>HOW TO ADD TO GAME:</b> <span>1. COPY LIST FORMAT</span> <span>2. CREATE A TICKET ON DISCORD</span> <span>3. PASTE THIS FORMAT TO ADD YOUR ITEMS</span></div>
   <div class="acts">
    <button class="btn" id="copy">Copy List Format</button>
-   <button class="btn" id="rcpt">Print Receipt (PDF)</button>
+   <button class="btn" id="rcpt">Print Receipt (PNG)</button>
    <a class="btn dis" id="lDis" target="_blank" rel="noopener">Join our Discord first</a>
    <a class="btn gold" id="lTik" target="_blank" rel="noopener">Open Support Ticket</a>
   </div>
@@ -1097,7 +1097,7 @@ $('#copy').onclick=()=>{
  navigator.clipboard?navigator.clipboard.writeText(txt).then(done,fb):fb();
 };
 
-/* ---------- RECEIPT (PDF, parchment scroll look, same fonts as the page) ----------
+/* ---------- RECEIPT (PNG, parchment scroll look, same fonts as the page) ----------
    MULTI-PAGE: normal-size text; a new A4 page is added automatically when the order is long. */
 async function buildReceipt(){
  try{await Promise.all(['800 24px Cinzel','600 16px Cinzel','400 16px Lora','600 16px Lora','italic 400 16px Lora'].map(f=>document.fonts.load(f)))}catch(e){}
@@ -1193,40 +1193,24 @@ async function buildReceipt(){
  ctr('Owner',F(600,11),BR,14);
  ctr('Lyrium AQ All rights reserved.',L(400,9.5),'#5a3a1a',14,4);
 
- return pages.map(c=>{
-  const u=c.toDataURL('image/jpeg',.92);
-  return {b:Uint8Array.from(atob(u.split(',')[1]),ch=>ch.charCodeAt(0)),w:c.width,h:c.height};
- });
+ return pages;
 }
-function pdfFromJpegs(jp){
- const enc=new TextEncoder(),chunks=[],off=[];let pos=0;
- const add=dt=>{const u=typeof dt==='string'?enc.encode(dt):dt;chunks.push(u);pos+=u.length};
- const obj=(n,body)=>{off[n]=pos;add(n+' 0 obj\n'+body+'\nendobj\n')};
- const N=2+jp.length*3;
- add('%PDF-1.4\n');
- obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
- obj(2,'<< /Type /Pages /Kids ['+jp.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] /Count '+jp.length+' >>');
- jp.forEach((j,i)=>{
-  const p=3+3*i,c=p+1,im=p+2,cs='q 595 0 0 842 0 0 cm /Im0 Do Q';
-  obj(p,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+c+' 0 R >>');
-  obj(c,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
-  off[im]=pos;
-  add(im+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+j.w+' /Height '+j.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+j.b.length+' >>\nstream\n');
-  add(j.b);add('\nendstream\nendobj\n');
- });
- const xr=pos;let xt='xref\n0 '+(N+1)+'\n0000000000 65535 f \n';
- for(let i=1;i<=N;i++)xt+=String(off[i]).padStart(10,'0')+' 00000 n \n';
- add(xt+'trailer\n<< /Size '+(N+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
- return new Blob(chunks,{type:'application/pdf'});
+/* stack all receipt pages into ONE tall PNG */
+function stitchPNG(pages){
+ const cv=document.createElement('canvas');cv.width=pages[0].width;cv.height=pages.reduce((n,c)=>n+c.height,0);
+ const x=cv.getContext('2d');let y=0;pages.forEach(c=>{x.drawImage(c,0,y);y+=c.height});return cv;
 }
 $('#rcpt').onclick=async()=>{
  if(!validate())return;
  saveOrder();
  const btn=$('#rcpt');btn.disabled=true;
  try{
-  const b=pdfFromJpegs(await buildReceipt()),u=URL.createObjectURL(b),a=document.createElement('a');
-  a.href=u;a.download='Lyrium-Receipt-'+($('#pn').value.trim().replace(/[^A-Za-z0-9_-]/g,'')||'order')+'.pdf';
+  const cv=stitchPNG(await buildReceipt());
+  const blob=await new Promise((ok,no)=>cv.toBlob(bl=>bl?ok(bl):no(new Error('png')),'image/png'));
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='Lyrium-Receipt-'+($('#pn').value.trim().replace(/[^A-Za-z0-9_-]/g,'')||'order')+'.png';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  logPrint();   // record this print in the staff panel (anonymous)
   toast('Receipt downloaded!',true);
  }catch(e){toast('Could not make the receipt. Please try again.')}
  btn.disabled=false;
@@ -1311,6 +1295,20 @@ async function saveOrder(){
   const {error}=await sb.rpc('submit_order',{p:payload});
   if(error)throw error; savedKey=key;
  }catch(e){console.warn('Order not saved:',e)}
+}
+
+/* ---- print log: every time Print Receipt (PNG) is used, the current View Order list is recorded.
+   The player name is NOT sent. Staff panel shows an anonymous label (PlayerA, PlayerB, ...). ---- */
+async function logPrint(){
+ if(!sb||!cart.length)return;
+ const sub=tot(cart.map(lineTot)), d=discOf(), fin=net(sub,d), r2=n=>Math.round(n*100)/100;
+ const items=cart.map(l=>({name:l.name,category:l.cat||'',
+  options:l.subs.map(s=>({t:s.t,usd:r2(U(s.a))})),line_usd:r2(U(lineTot(l)))}));
+ const payload={payment:S.pay?S.pay.name:'',staff_choice:S.staff?(S.staff.label||S.staff.name):'',
+  discount_pct:d?PCT:0,subtotal_usd:r2(sub.usd),total_usd:r2(fin.usd),total_php:Math.round(fin.php),
+  theme:themeTxt(),items};
+ try{const {error}=await sb.rpc('log_print',{p:payload}); if(error)throw error}
+ catch(e){console.warn('Print log not saved:',e)}
 }
 
 /* ---- hidden staff login ---- */
