@@ -2,6 +2,7 @@
 <title>Lyrium Staff Panel</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600&display=swap">
 <style>
 /* =====================================================================
    COLORS: every hex code in this file lives in this one block.
@@ -352,6 +353,68 @@ body.view-team .v-own{display:none!important}
 .mb{padding:6px 22px 18px}
 .mf{display:flex;align-items:center;gap:10px;padding:14px 22px;border-top:1px solid var(--line);background:var(--card2);border-radius:0 0 18px 18px}
 .merr{color:var(--bad);font-size:12.5px;padding:0 22px 12px;min-height:0}.merr:empty{display:none}
+
+/* ---------- refined controls, smooth motion ---------- */
+.sw2{width:42px!important;height:24px!important;border-radius:99px;border:1px solid var(--line)!important;background:var(--track)!important;box-shadow:none!important;font:inherit;transition:background .25s,border-color .25s!important}
+.sw2 i{top:2px!important;left:2px!important;width:18px!important;height:18px!important;background:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.45)!important;transition:transform .28s cubic-bezier(.3,1.25,.5,1)!important}
+.sw2[aria-checked=true]{background:var(--a1)!important;border-color:var(--a1)!important}
+.sw2[aria-checked=true] i{transform:translateX(18px)!important}
+.sb .of,.srowh .fx label,.alw>label{font-size:13px;font-weight:600;color:var(--fg)}
+.sb input:not([type=checkbox]),.sb select,.sb textarea{min-height:46px;padding:12px 15px!important;border-radius:12px!important;font-size:14px!important;background:var(--card2)!important;transition:border-color .2s,box-shadow .2s,background .2s}
+.sb input:not([type=checkbox]):hover,.sb select:hover,.sb textarea:hover{border-color:color-mix(in srgb,var(--a1) 40%,var(--line))}
+.sb textarea{min-height:104px;line-height:1.5}
+.sb input:disabled{opacity:.45}
+.fg{gap:18px 16px}
+.srowh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px 34px;margin-bottom:16px}
+.srowh .fx{display:flex;flex-direction:column;gap:9px}
+.srowh .fx input{width:190px}
+.alw>label{display:block;margin-bottom:9px}
+.scard,.offer{padding:20px}
+.emo .emb{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:500 20px inherit;text-align:left;padding:8px 15px;cursor:pointer}
+.emo .emb:hover{border-color:color-mix(in srgb,var(--a1) 45%,var(--line))}
+.emg{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;max-height:200px;overflow:auto;padding:10px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--card2);animation:pgin .2s ease-out}
+.emg button{height:40px;border-radius:10px;border:1px solid transparent;background:transparent;font-size:20px;color:var(--muted);cursor:pointer;transition:background .15s,transform .12s}
+.emg button:hover{background:var(--card);border-color:var(--line);transform:scale(1.12)}
+.emg button[data-e=""]{font-size:11px;grid-column:span 2}
+[data-pg]:not([hidden]){animation:pgin .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pgin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.mdl.out{animation:fadeout .17s ease-in forwards}.mdl.out .mbox{transform:scale(.96) translateY(6px);opacity:0;transition:transform .17s,opacity .17s}
+@keyframes fadeout{to{opacity:0}}
+.btn,.nv,.tbtn,.dtab,.opt,.ibt,.gbtn,.pbtn,.dch,.vr,.scard{transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,transform .16s,opacity .2s}
+.nv:active,.pbtn:active,.gbtn:active,.ibt:active{transform:scale(.97)}
+.drawer{transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}.drawer.open{transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s}
+
+/* ---------- loading screen: black, gray, a touch of pink ---------- */
+#gate{overflow:hidden;background:#050506;font-family:Teko,Inter,sans-serif;transition:opacity .6s ease,transform .6s ease}
+#gate.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#gate .gbg{position:absolute;inset:0;overflow:hidden}
+#gate .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:52px 52px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 66%);mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 66%);animation:gpan 30s linear infinite}
+@keyframes gpan{to{background-position:52px 52px}}
+#gate .orb{position:absolute;border-radius:50%;filter:blur(90px);animation:gdrift 18s ease-in-out infinite alternate}
+#gate .o1{width:42vmax;height:42vmax;left:-12vmax;top:-14vmax;background:#c2306f;opacity:.30}
+#gate .o2{width:44vmax;height:44vmax;right:-14vmax;bottom:-16vmax;background:#4a4a54;opacity:.45;animation-duration:22s}
+#gate .o3{width:26vmax;height:26vmax;right:12%;top:-8vmax;background:#2a2a30;opacity:.6;animation-duration:26s}
+@keyframes gdrift{from{transform:translate(0,0) scale(1)}to{transform:translate(6vmax,4vmax) scale(1.15)}}
+#gate .ring{position:absolute;left:50%;top:50%;border-radius:50%;translate:-50% -50%;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - .5px));mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - .5px))}
+#gate .r1{width:min(78vmin,620px);aspect-ratio:1;background:conic-gradient(from 0deg,transparent 0,#c2306f 12%,transparent 34%,#8a8a95 60%,transparent 80%);opacity:.5;animation:spin 20s linear infinite}
+#gate .r2{width:min(56vmin,440px);aspect-ratio:1;background:conic-gradient(from 180deg,transparent 0,#8a8a95 16%,transparent 42%,#c2306f 66%,transparent 88%);opacity:.34;animation:spin 14s linear infinite reverse}
+#gate .beam{position:absolute;inset:-20% -40%;background:linear-gradient(105deg,transparent 44%,rgba(255,255,255,.045) 50%,transparent 56%);animation:gbeam 7s ease-in-out infinite}
+@keyframes gbeam{from{transform:translateX(-45%)}to{transform:translateX(45%)}}
+#gate .gc{position:relative;z-index:2;width:min(460px,86vw);text-align:center}
+/* glossy chrome logo with a sweeping light reflection */
+#gate .gwrap{position:relative;display:inline-block;filter:drop-shadow(0 0 28px rgba(194,48,111,.28))}
+#gate .gl,#gate .glref{font:600 clamp(3.4rem,15vw,6.6rem)/.95 Teko,sans-serif;letter-spacing:.12em;margin-right:-.12em;white-space:nowrap}
+#gate .gl{position:relative;color:transparent;background:linear-gradient(180deg,#ffffff 0%,#e4e4ea 34%,#8d8d97 50%,#3b3b43 51%,#9d9da6 72%,#e9e9ee 100%);-webkit-background-clip:text;background-clip:text}
+#gate .gl::after{content:attr(data-t);position:absolute;inset:0;color:transparent;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%) 150% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;animation:gsweep 3.6s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes gsweep{0%{background-position:150% 0}55%,100%{background-position:-60% 0}}
+#gate .glref{position:absolute;left:0;right:0;top:100%;margin-top:-.06em;color:transparent;background:linear-gradient(180deg,#fff,#6d6d76);-webkit-background-clip:text;background-clip:text;transform:scaleY(-1);opacity:.2;-webkit-mask-image:linear-gradient(to top,#000,transparent 62%);mask-image:linear-gradient(to top,#000,transparent 62%);pointer-events:none}
+#gate .gsub{margin:46px 0 26px;font:500 15px Teko,sans-serif;letter-spacing:.6em;color:#8a8a94;margin-right:-.6em}
+#gate .gbar{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+#gate .gbar u{display:block;height:100%;width:0;border-radius:99px;text-decoration:none;position:relative;overflow:hidden;background:linear-gradient(90deg,#55555e,#c2306f);box-shadow:0 0 16px rgba(194,48,111,.6)}
+#gate .gbar u::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-100%);animation:gshine 1.5s ease-in-out infinite}
+@keyframes gshine{to{transform:translateX(100%)}}
+#gate .gmeta{display:flex;justify-content:space-between;margin-top:10px;font:400 18px Teko,sans-serif;letter-spacing:.1em;color:#9a9aa4}
+#gate .gmeta b{font-weight:500;color:#fff;font-variant-numeric:tabular-nums}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -386,11 +449,35 @@ body.view-team .v-own{display:none!important}
   <nav>
     <div class="grp"><span>Overview</span><button class="nv" data-v="dash" type="button"><svg><use href="#i-chart"/></svg>Dashboard</button></div>
     <div class="grp"><span>Payouts</span><button class="nv o-only" data-v="owner" type="button"><svg><use href="#i-wallet"/></svg>Owner</button><button class="nv" data-v="team" type="button"><svg><use href="#i-users"/></svg>Staff Team</button></div>
-    <div class="grp o-only"><span>Shop Settings</span><button class="nv" data-v="s-rate" type="button"><svg><use href="#i-coin"/></svg>Exchange rate</button><button class="nv" data-v="s-staff" type="button"><svg><use href="#i-shield"/></svg>Discounts &amp; Staff</button><button class="nv" data-v="s-calendar" type="button"><svg><use href="#i-cal"/></svg>Calendar events</button><button class="nv" data-v="s-store" type="button"><svg><use href="#i-gift"/></svg>Store packages</button></div>
+    <div class="grp o-only"><span>Shop Settings</span><button class="nv" data-v="s-rate" type="button"><svg><use href="#i-coin"/></svg>Exchange rate</button><button class="nv" data-v="s-staff" type="button"><svg><use href="#i-shield"/></svg>Staff Status</button><button class="nv" data-v="s-calendar" type="button"><svg><use href="#i-cal"/></svg>Calendar events</button><button class="nv" data-v="s-store" type="button"><svg><use href="#i-gift"/></svg>Store packages</button></div>
   </nav>
   <div class="who"><b id="who">…</b><button class="btn" id="logout" type="button">Log out</button></div>
 </aside>
-<div id="gate">Checking access…</div>
+<div id="gate" role="status" aria-live="polite">
+ <div class="gbg"><i class="grid"></i><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="ring r1"></i><i class="ring r2"></i><i class="beam"></i></div>
+ <div class="gc">
+  <div class="gwrap"><div class="gl" data-t="LYRIUM AQ">LYRIUM AQ</div><div class="glref" data-t="LYRIUM AQ" aria-hidden="true">LYRIUM AQ</div></div>
+  <div class="gsub">STAFF PANEL</div>
+  <div class="gbar"><u id="gfill"></u></div>
+  <div class="gmeta"><span id="gmsg">Starting up</span><b><span id="gpct">0</span>%</b></div>
+ </div>
+</div>
+<script>
+window.GL=(function(){
+ const g=document.getElementById('gate'),f=document.getElementById('gfill'),p=document.getElementById('gpct'),m=document.getElementById('gmsg');
+ let v=0,t=6,cap=22,fin=false,last=performance.now(),gone=false;
+ function tick(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(!fin)t=Math.min(cap,t+dt*4);
+  if(v<t)v=Math.min(t,v+Math.max((t-v)*dt*6,dt*(fin?60:10)));
+  f.style.width=v+'%'; p.textContent=Math.floor(v);
+  if(fin&&v>=99.99&&!gone){gone=true;setTimeout(()=>{g.classList.add('out');setTimeout(()=>g.remove(),650)},250);return}
+  requestAnimationFrame(tick);
+ }
+ requestAnimationFrame(tick);
+ return {to(n,txt){t=Math.max(t,n);cap=Math.min(97,n+14);if(txt)m.textContent=txt},msg(x){m.textContent=x},done(){fin=true;t=100;m.textContent='Welcome'}};
+})();
+</script>
 <div class="wrap">
   <section class="card hero" data-pg="pay">
     <div>
@@ -418,6 +505,11 @@ body.view-team .v-own{display:none!important}
     <div class="seg">
       <button class="btn" id="mDark" type="button" aria-pressed="true">Dark</button>
       <button class="btn" id="mLight" type="button" aria-pressed="false">Light</button>
+    </div>
+    <div class="lbl2">Sound</div>
+    <div class="seg">
+      <button class="btn" id="sOn" type="button" aria-pressed="true">On</button>
+      <button class="btn" id="sOff" type="button" aria-pressed="false">Off</button>
     </div>
     <div class="swatches" id="sw1"><div class="lbl">Main color</div></div>
     <div class="swatches" id="sw2" style="margin-bottom:0"><div class="lbl">Second color</div></div>
@@ -760,8 +852,8 @@ calc();
 
 /* ---------- print receipt pop up + downloads ---------- */
 const ovl=$('#ovl');
-function openOvl(){ovl.hidden=false; ovl.querySelector('.opt').focus()}
-function closeOvl(){ovl.hidden=true; $('#printBtn').focus()}
+function openOvl(){SFX.swoosh(true);ovl.hidden=false; ovl.querySelector('.opt').focus()}
+function closeOvl(){SFX.swoosh(false);ovl.hidden=true; $('#printBtn').focus()}
 $('#printBtn').onclick=openOvl;
 $('#ovlX').onclick=closeOvl;
 ovl.addEventListener('click',e=>{if(e.target===ovl) closeOvl()});
@@ -901,12 +993,16 @@ function applyRole(role){
  setView(role==='owner'?'owner':'team'); setPage('dash');
 }
 (async function gate(){
- if(!sb){document.getElementById('gate').textContent='Supabase is not set up yet (see SB_URL).';return}
+ if(!sb){GL.msg('Supabase is not set up yet (see SB_URL).');return}
+ GL.to(18,'Connecting');
  try{
   const {data:{session}}=await sb.auth.getSession(); if(!session)return kick();
+  GL.to(40,'Checking your session');
   const {data}=await sb.rpc('is_staff'); if(data!==true){await sb.auth.signOut();return kick()}
+  GL.to(62,'Verifying staff access');
   const {data:role}=await sb.rpc('my_role'); if(role!=='owner'&&role!=='staff')return kick();
-  applyRole(role); document.getElementById('gate').remove(); initLogs(); loadHistory(); if(role==='owner')loadCfg();
+  GL.to(84,'Loading your panel');
+  applyRole(role); GL.done(); initLogs(); loadHistory(); if(role==='owner')loadCfg();
   sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')kick()});
   const t=new Date(),f=new Date(t.getFullYear(),t.getMonth(),1),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   if($('#oFrom')){$('#oFrom').value=iso(f);$('#oTo').value=iso(t);loadOrders()}
@@ -1055,8 +1151,8 @@ function showTab(t){
  $('#paneLogs').hidden=t!=='logs'; $('#paneRes').hidden=t!=='res';
  $('#tabLogs').setAttribute('aria-selected',String(t==='logs')); $('#tabRes').setAttribute('aria-selected',String(t==='res'));
 }
-function openDrawer(t){showTab(t); drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); scrim.hidden=false; $('#drX').focus()}
-function closeDrawer(){drawer.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); scrim.hidden=true}
+function openDrawer(t){SFX.swoosh(true);showTab(t); drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); scrim.hidden=false; $('#drX').focus()}
+function closeDrawer(){if(drawer.classList.contains('open'))SFX.swoosh(false);drawer.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); scrim.hidden=true}
 $('#btnLogs').onclick=()=>openDrawer('logs'); $('#btnRes').onclick=()=>openDrawer('res');
 $('#tabLogs').onclick=()=>showTab('logs'); $('#tabRes').onclick=()=>showTab('res');
 $('#drX').onclick=closeDrawer; scrim.onclick=closeDrawer;
@@ -1144,14 +1240,14 @@ function ask({title,msg,ok='Confirm',danger=false}){
    <div class="cic${danger?' dg':''}"><svg><use href="#${danger?'i-trash':'i-alert'}"/></svg></div>
    <h2 id="cfT">${esc(title)}</h2><p id="cfM">${esc(msg)}</p>
    <div class="cbtns"><button class="btn" type="button" data-r="0">Cancel</button><button class="btn ${danger?'danger':'main'}" type="button" data-r="1">${esc(ok)}</button></div></div>`;
-  const done=v=>{window.removeEventListener('keydown',key,true);o.remove();if(prev&&prev.focus)try{prev.focus()}catch(e){};res(v)};
+  const done=v=>{window.removeEventListener('keydown',key,true);SFX.swoosh(false);o.remove();if(prev&&prev.focus)try{prev.focus()}catch(e){};res(v)};
   const key=e=>{
    if(e.key==='Escape'){e.stopPropagation();e.preventDefault();done(false)}
    else if(e.key==='Tab'){const b=[...o.querySelectorAll('button')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}
   };
   o.addEventListener('click',e=>{if(e.target===o)return done(false);const b=e.target.closest('[data-r]');if(b)done(b.dataset.r==='1')});
   window.addEventListener('keydown',key,true);
-  document.body.append(o); o.querySelector('[data-r="0"]').focus();   // Cancel is focused first, so Enter never deletes by accident
+  document.body.append(o); SFX.swoosh(true); o.querySelector('[data-r="0"]').focus();   // Cancel is focused first, so Enter never deletes by accident
  });
 }
 
@@ -1189,6 +1285,7 @@ function showPage(v){
   e.hidden=!(g==='dash'?v==='dash':g==='pay'?(v==='owner'||v==='team'):g==='set'?e.dataset.sp===v:true)});
 }
 function setPage(v){
+ if(v!==PAGE)SFX.swoosh(true);
  PAGE=v; if(v==='owner'||v==='team')setView(v);
  document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
  showPage(v); window.scrollTo(0,0); if(v==='dash')drawCharts();
@@ -1219,36 +1316,40 @@ const D_STORE=[
  {id:2,name:'Classic Package',usd:19.99,date:'',tag:'',reserve:true},
  {id:3,name:'Limited Boosted Weapon',usd:12.99,date:'',tag:'',reserve:true}];
 const EV_TYPES=[['mt','Maintenance','#b23a2e'],['beta','Beta','#2f7a4b'],['class','Class','#7a3fb0'],['lbw','LBW','#c9741a'],['package','Package','#1f6fa8'],['limited','Limited (SS)','#c2185b']];
+const EMOJIS=['🛠','🔧','🧪','⚔','🗡','🛡','🏹','🪄','🔮','👑','🏆','🎁','🎉','🎊','🎄','🎅','⛄','❄','🦌','🔔','🕯','🎃','👻','🔥','⚡','✨','⭐','🌟','🌙','☀','🌈','💎','🪙','💰','🗺','📅','📢','📣','🔒','🔓','🚀','🎮','🎯','🐉','👹','🧙','🥷','🦸','❤','💜','💙','🍀','🌸','🍂','🚧','⏰','🎵','📦','🛒','🆕'];
 const mi=i=>`<svg><use href="#${i}"/></svg>`;
 const fdate=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
 
 /* form helpers */
 function fld(f,v){
  const L=f.l, c=f.full?' full':'';
- if(f.t==='switch')return `<div class="of${c}">${L}<div class="swr"><button type="button" class="sw2" role="switch" data-sw data-k="${f.k}" aria-checked="${!!v}"><i></i><span class="on">ON</span><span class="off">OFF</span></button></div></div>`;
+ if(f.t==='switch')return `<div class="of${c}">${L}<div class="swr"><button type="button" class="sw2" role="switch" data-sw data-k="${f.k}" aria-checked="${!!v}"><i></i></button></div></div>`;
+ if(f.t==='emoji')return `<div class="of${c}">${L}<div class="emo"><button type="button" class="emb" data-k="${f.k}" data-v="${esc(v)}">${v||'Pick an emoji'}</button><div class="emg" hidden><button type="button" data-e="">None</button>${EMOJIS.map(e=>`<button type="button" data-e="${e}">${e}</button>`).join('')}</div></div></div>`;
  if(f.t==='select')return `<label class="of${c}">${L}<select data-k="${f.k}">${f.o.map(o=>`<option value="${o[0]}"${o[0]==v?' selected':''}>${o[1]}</option>`).join('')}</select></label>`;
  if(f.t==='area')return `<label class="of full">${L}<textarea data-k="${f.k}" rows="3">${esc(Array.isArray(v)?v.join('\n'):v)}</textarea></label>`;
  return `<label class="of${c}">${L}<input type="${f.t||'text'}" data-k="${f.k}" value="${esc(v)}"${f.t==='number'?' step="any" min="0"':''}${f.ph?` placeholder="${esc(f.ph)}"`:''}></label>`;
 }
 function readForm(el,F){
  const o={}; F.forEach(f=>{const q=el.querySelector('[data-k="'+f.k+'"]');
-  o[f.k]=f.t==='switch'?q.getAttribute('aria-checked')==='true':f.t==='area'?q.value.split('\n').map(x=>x.trim()).filter(Boolean):f.t==='number'?(+q.value||0):q.value.trim()});
+  o[f.k]=f.t==='emoji'?q.dataset.v:f.t==='switch'?q.getAttribute('aria-checked')==='true':f.t==='area'?q.value.split('\n').map(x=>x.trim()).filter(Boolean):f.t==='number'?(+q.value||0):q.value.trim()});
  return o;
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('.sw2');
  if(b){b.setAttribute('aria-checked',String(b.getAttribute('aria-checked')!=='true'));b.dispatchEvent(new Event('input',{bubbles:true}));return}
+ const em=e.target.closest('.emb'); if(em){em.nextElementSibling.hidden=!em.nextElementSibling.hidden;return}
+ const ep=e.target.closest('[data-e]'); if(ep){const bx=ep.closest('.emo'),bt=bx.querySelector('.emb'); bt.dataset.v=ep.dataset.e; bt.textContent=ep.dataset.e||'Pick an emoji'; bx.querySelector('.emg').hidden=true; return}
  const d=e.target.closest('.dch');
  if(d){d.setAttribute('aria-pressed',String(d.getAttribute('aria-pressed')!=='true'));d.dispatchEvent(new Event('input',{bubbles:true}))}
 });
 function modal({title,sub,body,save='Save',onSave,onDelete}){
  const o=document.createElement('div'); o.className='ovl mdl sb';
  o.innerHTML=`<div class="dlg mbox" role="dialog" aria-modal="true"><div class="mh"><div><h2>${title}</h2>${sub?`<p>${sub}</p>`:''}</div><button class="x" type="button" data-c aria-label="Close">&times;</button></div><div class="mb">${body}</div><div class="merr"></div><div class="mf">${onDelete?`<button class="gbtn danger" data-del type="button">${mi('i-trash')}Delete</button>`:''}<span style="flex:1"></span><button class="gbtn" data-c type="button">Cancel</button><button class="pbtn" data-ok type="button">${save}</button></div></div>`;
- const kd=e=>{if(e.key==='Escape'){e.stopPropagation();close()}}, close=()=>{document.removeEventListener('keydown',kd,true);o.remove()};
+ const kd=e=>{if(e.key==='Escape'){e.stopPropagation();close()}}, close=()=>{document.removeEventListener('keydown',kd,true);SFX.swoosh(false);o.classList.add('out');setTimeout(()=>o.remove(),170)};
  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-c]'))close()});
  o.querySelector('[data-ok]').onclick=async()=>{const r=await onSave(o); if(r===true)close(); else o.querySelector('.merr').textContent=r||''};
  const d=o.querySelector('[data-del]'); if(d)d.onclick=async()=>{if(await ask({title:'Delete this?',msg:'This removes it permanently.',ok:'Delete',danger:true})){const r=await onDelete(); if(r===true)close(); else o.querySelector('.merr').textContent=r}};
- document.addEventListener('keydown',kd,true); document.body.append(o); const f=o.querySelector('input,select,textarea'); if(f)f.focus();
+ document.addEventListener('keydown',kd,true); document.body.append(o); SFX.swoosh(true); const f=o.querySelector('input,select,textarea'); if(f)f.focus();
 }
 async function saveCfg(k,v,sec){
  const m=sec.querySelector('.sm'); m.textContent='Saving…';
@@ -1276,20 +1377,19 @@ const DF=[{k:'active',t:'switch',l:'Discount'},{k:'pct',t:'number',l:'Default di
 const autoSub=a=>a.length>=4?'All orders':a.length?a.join(' · ')+' only':'No orders';
 function staffForm(box,sec){
  const d={...D_DISC,...CFGS.discount}, R=CFGS.staff_rules||{};
- const card=n=>{const r={...D_STAFF[n],...R[n]};
+  const card=n=>{const r={...D_STAFF[n],...R[n]};
+  const sw=(k,on)=>`<button type="button" class="sw2" role="switch" data-k="${k}" aria-checked="${on}"><i></i></button>`;
   return `<div class="scard" data-n="${n}" style="--rc:var(--p-${n.toLowerCase()})"><div class="hd"><div class="av2">${n[0]}</div><div><b>${n}</b><small class="auto"></small></div></div>
-  <div class="scols">
-   <div><h4>Availability</h4><div class="swr"><button type="button" class="sw2" role="switch" data-k="avail" aria-checked="${!r.off}"><i></i><span class="on">ON</span><span class="off">OFF</span></button><div><b class="avl"></b><small>Buyers can pick this staff</small></div></div></div>
-   <div><h4>Discount</h4><div class="swr"><button type="button" class="sw2" role="switch" data-k="disc" aria-checked="${!!r.disc}"><i></i><span class="on">ON</span><span class="off">OFF</span></button><div><b class="dsl"></b><small>For orders made by ${n}</small></div></div>
-    <div class="pct"><input type="number" min="0" max="90" step="any" data-k="pct" value="${r.pct==null?'':r.pct}" placeholder="${d.pct}"><span>% off (blank = default)</span></div></div>
-   <div style="grid-column:1/-1"><h4>Allowed orders</h4><div class="dchs">${CAT4.map(c=>`<button type="button" class="dch" data-c="${c}" aria-pressed="${(r.allow||CAT4).includes(c)}"><i></i>${c}</button>`).join('')}</div></div>
-  </div></div>`};
+  <div class="srowh">
+   <div class="fx"><label>Availability</label>${sw('avail',!r.off)}</div>
+   <div class="fx"><label>Discount</label>${sw('disc',!!r.disc)}</div>
+   <div class="fx"><label>Discount %</label><input type="number" min="0" max="90" step="any" data-k="pct" value="${r.pct==null?'':r.pct}" placeholder="${d.pct} (default)"></div>
+  </div>
+  <div class="alw"><label>Allowed orders</label><div class="dchs">${CAT4.map(c=>`<button type="button" class="dch" data-c="${c}" aria-pressed="${(r.allow||CAT4).includes(c)}"><i></i>${c}</button>`).join('')}</div></div></div>`};
  box.innerHTML=`<div class="offer"><div class="top"><div><b>Offer</b><div class="note" style="margin:2px 0 0">Applies to every staff whose discount is ON.</div></div></div><div class="fg">${DF.map(f=>fld(f,d[f.k])).join('')}</div></div>`+SNAMES.map(card).join('')+`<div class="sbar"><span class="note" style="margin:0 auto 0 0">Subtitles and “locked” labels in the shop are made automatically.</span><button class="pbtn" data-save type="button">${mi('i-save')}Save changes</button></div>`;
  const read=row=>({off:row.querySelector('[data-k=avail]').getAttribute('aria-checked')!=='true',disc:row.querySelector('[data-k=disc]').getAttribute('aria-checked')==='true',pct:row.querySelector('[data-k=pct]').value===''?null:Math.min(90,Math.max(0,+row.querySelector('[data-k=pct]').value||0)),allow:[...row.querySelectorAll('.dch[aria-pressed=true]')].map(x=>x.dataset.c)});
  const upd=row=>{const r=read(row); row.classList.toggle('off',r.off);
   row.querySelector('.auto').textContent=r.off?'Not available':autoSub(r.allow);
-  row.querySelector('.avl').textContent=r.off?'Unavailable':'Available';
-  row.querySelector('.dsl').textContent=r.disc?'Gives discount':'No discount';
   row.querySelector('[data-k=pct]').disabled=!r.disc};
  box.querySelectorAll('.scard').forEach(row=>{upd(row);row.addEventListener('input',()=>upd(row))});
  box.querySelector('[data-save]').onclick=async()=>{
@@ -1318,13 +1418,13 @@ function listPage(box,sec,c){
  const confirmDel=async x=>{if(await ask({title:'Delete #'+x.id+'?',msg:'This removes it permanently.',ok:'Delete',danger:true})){L=L.filter(y=>y!==x);commit()}};
  draw();
 }
-const EF=[{k:'type',t:'select',l:'Type',o:EV_TYPES},{k:'icon',l:'Icon (emoji)'},{k:'title',l:'Title',full:1},{k:'start',t:'date',l:'Start date'},{k:'end',t:'date',l:'End date (optional)'},{k:'time',l:'Time (optional)',full:1},{k:'note',t:'area',l:'Description'},{k:'items',t:'area',l:'Bullet list (one per line, optional)'}];
+const EF=[{k:'type',t:'select',l:'Type',o:EV_TYPES},{k:'icon',t:'emoji',l:'Icon',full:1},{k:'title',l:'Title',full:1},{k:'start',t:'date',l:'Start date'},{k:'end',t:'date',l:'End date (optional)'},{k:'time',l:'Time (optional)',full:1},{k:'note',t:'area',l:'Description'},{k:'items',t:'area',l:'Bullet list (one per line, optional)'}];
 const STF=[{k:'name',l:'Package name',full:1},{k:'usd',t:'number',l:'Price (USD)'},{k:'date',t:'date',l:'Release date (shows as a label)'},{k:'tag',l:'Label text (e.g. Ichigo Vasto Lorde)',full:1},{k:'reserve',t:'switch',l:'Reserve button',full:1}];
 const evRow=x=>{const t=EV_TYPES.find(y=>y[0]===x.type)||EV_TYPES[0];return `<div class="rw"><b>${esc(x.icon)} ${esc(x.title)}</b><span class="chip2" style="--c:${t[2]}">${t[1]}</span></div><small>${fdate(x.start)}${x.end?' – '+fdate(x.end):''}${x.time?' · '+esc(x.time):''}</small>`};
-const stRow=x=>`<div class="rw"><b>${esc(x.name)}</b><span class="chip2" style="--c:${x.reserve===false?'var(--c-red)':'var(--c-green)'}">${x.reserve===false?'Reserve closed':'Reserve open'}</span></div><small>$${(+x.usd||0).toFixed(2)}${x.date||x.tag?' · 📅 '+[fdate(x.date),esc(x.tag)].filter(Boolean).join(' · '):''}</small>`;
+const stRow=x=>`<div class="rw"><b>${esc(x.name)}</b><span class="chip2" style="--c:${x.reserve===false?'var(--c-red)':'var(--c-green)'}">${x.reserve===false?'Reserve closed':'Reserve open'}</span></div><small>$${(+x.usd||0).toFixed(2)}${x.date||x.tag?' · '+[fdate(x.date),esc(x.tag)].filter(Boolean).join(' · '):''}</small>`;
 const SETS=[
  ['s-rate','Exchange rate','i-coin','The shop turns every USD price into pesos with this rate.',rateForm],
- ['s-staff','Discounts & Staff','i-shield','Set the offer, then customize each staff: availability, their own discount %, and which orders they can take.',staffForm],
+ ['s-staff','Staff Status','i-shield','Set the offer, then customize each staff: availability, their own discount %, and which orders they can take.',staffForm],
  ['s-calendar','Calendar events','i-cal','Events on the Release Calendar page. Tap the pencil to edit.',(b,s)=>listPage(b,s,{key:'events',def:D_EVENTS,F:EF,blank:{type:'beta',icon:'🎉',title:'',start:'',end:'',time:'',note:'',items:[]},add:'+ Add event',ok:x=>x.title&&x.start,sort:(a,c)=>a.start.localeCompare(c.start)||a.id-c.id,row:evRow})],
  ['s-store','Store packages','i-gift','Packages in the shop’s Store tab. Each has its own label and Reserve button.',(b,s)=>listPage(b,s,{key:'store',def:D_STORE,F:STF,blank:{name:'',usd:0,date:'',tag:'',reserve:true},add:'+ Add package',ok:x=>x.name,row:stRow})]
 ];
@@ -1338,6 +1438,30 @@ function buildSettings(warn){
  });
  showPage(PAGE);
 }
+
+/* =====================================================================
+   SOUND: random note on every click, soft swoosh on every open/close/page change
+   ===================================================================== */
+const SFX=(()=>{
+ let ac,armed=false,last=-1,muted=store.get('lyr-snd')==='off';
+ const SC=[523.25,587.33,659.25,698.46,783.99,880,987.77,1046.5,1174.66];
+ const ctx=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+ const tone=(f,d,type,vol,slide)=>{try{const a=ctx(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d)}catch(e){}};
+ addEventListener('pointerdown',e=>{armed=true;const b=e.target.closest('button,a');if(b&&!b.disabled&&!b.classList.contains('nv'))api.click()},{passive:true});
+ const api={
+  muted:()=>muted,
+  set(m){muted=m;store.set('lyr-snd',m?'off':'on')},
+  click(){if(muted||!armed)return;let n;do{n=Math.random()*SC.length|0}while(n===last);last=n;const f=SC[n]*(Math.random()<.25?.5:1),up=Math.random()<.5;tone(f,.09,'triangle',.05,f*(up?1.07:.93));tone(f*2,.06,'sine',.015)},
+  swoosh(up){if(muted||!armed)return;try{const a=ctx(),t=a.currentTime,n=Math.floor(a.sampleRate*.3),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+   const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;f.type='bandpass';f.Q.value=.8;
+   f.frequency.setValueAtTime(up?450:2200,t);f.frequency.exponentialRampToValueAtTime(up?2400:420,t+.26);
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.07);g.gain.exponentialRampToValueAtTime(.0001,t+.28);
+   src.connect(f);f.connect(g);g.connect(a.destination);src.start(t)}catch(e){}}
+ };
+ return api;
+})();
+(function(){const on=$('#sOn'),off=$('#sOff'),sync=()=>{on.setAttribute('aria-pressed',String(!SFX.muted()));off.setAttribute('aria-pressed',String(SFX.muted()))};
+ on.onclick=()=>{SFX.set(false);sync();SFX.swoosh(true)};off.onclick=()=>{SFX.set(true);sync()};sync()})();
 </script>
 
 </body></html>
