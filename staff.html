@@ -260,6 +260,28 @@ body.view-team .v-own{display:none!important}
   .wrap{padding-block:16px 96px}
   .tbtn span{display:none}.tbtn{padding:0 12px}
 }
+
+/* ---------- NEW: scrolling sidebar, settings pages, legend ---------- */
+.side{overflow-y:auto}
+.side .grp .nv.on{background:var(--card2)}
+.sb .opts{border-left:0;margin:0;padding:0 0 8px}
+.sb input:not([type=checkbox]),.sb select,.sb textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:7px 8px;font:inherit;text-align:left}
+.sb textarea{resize:vertical}
+.sb .of.full{grid-column:1/-1}
+.sb .mc{display:flex;gap:14px;flex-wrap:wrap;padding-top:2px}
+.sb .chk input{width:auto;margin:0}
+.lrow,.srow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card2)}
+.lrow .opts,.srow .opts{padding-bottom:4px}
+.srow .sh{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.srow .sh small{color:var(--a1);font-weight:600}
+.srow .pv{margin:6px 0 0}
+.sm{min-height:18px;color:var(--muted);font-size:12.5px;margin-top:8px}
+.lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.lgi{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);min-width:0}
+.lgi .dot{margin:0;flex:0 0 9px}
+.lgi div{flex:1;min-width:0}.lgi b{display:block}.lgi small{color:var(--muted);font-size:11.5px}
+.lgi .lv{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.side .grp{flex-direction:row;align-items:center}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -279,21 +301,25 @@ body.view-team .v-own{display:none!important}
  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></symbol>
  <symbol id="i-cut" viewBox="0 0 24 24"><path d="M4 12h16M7 8l-3 4 3 4M17 8l3 4-3 4"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></symbol>
+ <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+ <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8c-2 0-4-1-4-3s3-2 4 3c1-5 4-5 4-3s-2 3-4 3z"/></symbol>
 </svg>
 
 <aside class="side" id="side">
   <div class="brand">Lyrium AQ<small>Staff panel</small></div>
   <nav>
-    <div class="grp" id="navOwnG"><span>Owner</span>
-      <button class="nv" data-v="owner" type="button"><svg><use href="#i-wallet"/></svg>Owner</button></div>
-    <div class="grp"><span>Staff Team</span>
-      <button class="nv" data-v="team" type="button"><svg><use href="#i-users"/></svg>Staff Team</button></div>
+    <div class="grp"><span>Overview</span><button class="nv" data-v="dash" type="button"><svg><use href="#i-chart"/></svg>Dashboard</button></div>
+    <div class="grp"><span>Payouts</span><button class="nv o-only" data-v="owner" type="button"><svg><use href="#i-wallet"/></svg>Owner</button><button class="nv" data-v="team" type="button"><svg><use href="#i-users"/></svg>Staff Team</button></div>
+    <div class="grp o-only"><span>Shop Settings</span><button class="nv" data-v="s-rate" type="button"><svg><use href="#i-coin"/></svg>Exchange rate</button><button class="nv" data-v="s-discount" type="button"><svg><use href="#i-tag"/></svg>Discounts</button><button class="nv" data-v="s-staff" type="button"><svg><use href="#i-shield"/></svg>Staff access</button><button class="nv" data-v="s-calendar" type="button"><svg><use href="#i-cal"/></svg>Calendar events</button><button class="nv" data-v="s-store" type="button"><svg><use href="#i-gift"/></svg>Store packages</button></div>
   </nav>
   <div class="who"><b id="who">…</b><button class="btn" id="logout" type="button">Log out</button></div>
 </aside>
 <div id="gate">Checking access…</div>
 <div class="wrap">
-  <section class="card hero">
+  <section class="card hero" data-pg="pay">
     <div>
       <div class="eyebrow">Payout calculator</div>
       <h1>Lyrium AQ</h1>
@@ -374,9 +400,9 @@ body.view-team .v-own{display:none!important}
   </div>
 
   <div class="msg" id="msg" aria-live="polite"></div>
-  <div class="foot" id="rateInfo" aria-live="polite"></div>
+  <div class="foot" id="rateInfo" data-pg="pay" aria-live="polite"></div>
 
-  <section class="card ord v-own" id="ordCard">
+  <section class="card ord v-own" id="ordCard" data-pg="pay">
     <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Shop orders</h2><span class="tag" id="ordTag">0 orders</span></div>
     <p class="note">Every order from the shop is saved here (items, boosts, totals). Pick a date range to filter.</p>
     <div class="filters">
@@ -394,7 +420,7 @@ body.view-team .v-own{display:none!important}
     <div class="list" id="oList"></div>
   </section>
 
-  <section class="tiles">
+  <section class="tiles" data-pg="pay">
     <div class="tile v-own"><div class="ic"><svg><use href="#i-wallet"/></svg></div><div><b id="tEkko">₱0</b><span>Ekko only</span></div></div>
     <div class="tile"><div class="ic"><svg><use href="#i-users"/></svg></div><div><b id="tPool">₱0</b><span>Shared pool</span></div></div>
     <div class="tile"><div class="ic"><svg><use href="#i-minus"/></svg></div><div><b id="tDed">₱0</b><span>Deductions</span></div></div>
@@ -403,8 +429,8 @@ body.view-team .v-own{display:none!important}
     <div class="tile v-own"><div class="ic two"><svg><use href="#i-trophy"/></svg></div><div><b id="tGrand">₱0</b><span>Ekko total</span></div></div>
   </section>
 
-  <div class="chartgrid">
-    <section class="card v-own">
+  <div class="chartgrid" data-pg="dash">
+    <section class="card o-only">
       <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Personal Shop sales</h2><span class="tag" id="chOwnTag"></span></div>
       <p class="note">Total sales per month (approved orders only). Owner only.</p>
       <div class="chart" id="chOwn"></div>
@@ -416,7 +442,7 @@ body.view-team .v-own{display:none!important}
     </section>
   </div>
 
-  <div class="two-col">
+  <div class="two-col" data-pg="pay">
     <section class="card v-own">
       <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Personal Shop</h2><span class="tag">100% to Ekko</span></div>
       <p class="note">Recorded automatically from approved Order Logs in the selected date range. The full total goes to Ekko only.</p>
@@ -432,7 +458,7 @@ body.view-team .v-own{display:none!important}
     </section>
   </div>
 
-  <div class="two-col">
+  <div class="two-col" data-pg="pay">
     <section class="card">
       <div class="ch"><div class="ic"><svg><use href="#i-cut"/></svg></div><h2>Deductions</h2><span class="tag">Taken from the pool first</span></div>
       <p class="note">Paid in this order before the 3-way split. Enter amounts in ₱ (PHP); the dollar value shows under each name.</p>
@@ -452,7 +478,13 @@ body.view-team .v-own{display:none!important}
   </div>
 
 
-  <p class="foot">Prices are in USD from the shop, with ₱ converted at the rate above (editable). Personal Shop and Shared pool only count approved Order Logs in the date range set inside the Order Logs panel, using what the client actually paid (discounts included). Deductions are entered in ₱.</p>
+  <section class="card" data-pg="dash">
+    <div class="ch"><div class="ic two"><svg><use href="#i-users"/></svg></div><h2>Legend</h2><span class="tag">Payout · selected date range</span></div>
+    <p class="note">Everyone on the payout, with their role. Colors match the breakdown and charts.</p>
+    <div class="lg" id="legend"></div>
+  </section>
+
+  <p class="foot" data-pg="pay">Prices are in USD from the shop, with ₱ converted at the rate above (editable). Personal Shop and Shared pool only count approved Order Logs in the date range set inside the Order Logs panel, using what the client actually paid (discounts included). Deductions are entered in ₱.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -620,6 +652,7 @@ function calc(){
   ]);
   lastData={ekko,pool,paid,left,share,grand,note:$('#rnote').value.trim()};
   lastReceipt=receipt(lastData);
+  drawLegend([grand,share,share,paid[3],paid[1],paid[2],paid[0]]);
  if(typeof HIST!=='undefined'&&HIST)drawCharts();
 }
 let lastReceipt='';
@@ -789,11 +822,10 @@ function applyRole(role){
  $('#who').textContent=role==='owner'?'Owner access':'Staff access';
  if(role!=='owner'){                       // staff: owner-only parts are REMOVED from the page, not just hidden
   const r=$('#ekkoRows'); if(r)r.innerHTML='';
-  document.querySelectorAll('.v-own').forEach(e=>e.remove());
-  const g=$('#navOwnG'); if(g)g.remove();
+  document.querySelectorAll('.v-own,.o-only').forEach(e=>e.remove());
  }
- document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>setView(b.dataset.v));
- setView(role==='owner'?'owner':'team');
+ document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>setPage(b.dataset.v));
+ setView(role==='owner'?'owner':'team'); setPage('dash');
 }
 (async function gate(){
  if(!sb){document.getElementById('gate').textContent='Supabase is not set up yet (see SB_URL).';return}
@@ -801,7 +833,7 @@ function applyRole(role){
   const {data:{session}}=await sb.auth.getSession(); if(!session)return kick();
   const {data}=await sb.rpc('is_staff'); if(data!==true){await sb.auth.signOut();return kick()}
   const {data:role}=await sb.rpc('my_role'); if(role!=='owner'&&role!=='staff')return kick();
-  applyRole(role); document.getElementById('gate').remove(); initLogs(); loadHistory();
+  applyRole(role); document.getElementById('gate').remove(); initLogs(); loadHistory(); if(role==='owner')loadCfg();
   sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')kick()});
   const t=new Date(),f=new Date(t.getFullYear(),t.getMonth(),1),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   if($('#oFrom')){$('#oFrom').value=iso(f);$('#oTo').value=iso(t);loadOrders()}
@@ -1074,6 +1106,128 @@ async function liveRate(){
  if(auto.checked)liveRate();
  setInterval(()=>{if(auto.checked)liveRate()},6*60*60*1000);
 })();
+
+/* =====================================================================
+   PAGES (sidebar) + DASHBOARD LEGEND
+   ===================================================================== */
+let PAGE='dash';
+function showPage(v){
+ document.querySelectorAll('[data-pg]').forEach(e=>{const g=e.dataset.pg;
+  e.hidden=!(g==='dash'?v==='dash':g==='pay'?(v==='owner'||v==='team'):g==='set'?e.dataset.sp===v:true)});
+}
+function setPage(v){
+ PAGE=v; if(v==='owner'||v==='team')setView(v);
+ document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ showPage(v); window.scrollTo(0,0); if(v==='dash')drawCharts();
+}
+var LEG=[['Ekko','Owner','--p-ekko'],['Sancty','Staff Team','--p-sancty'],['Kaioken','Staff Team','--p-kaioken'],['Frost','Staff Team','--p-frost'],['Syrax','Developer','--p-syrax'],['Ayatsuru','Founder','--p-ayatsuru'],['Server','Server','--p-server']];
+function drawLegend(v){
+ const b=document.getElementById('legend'); if(!b||!LEG)return;
+ b.innerHTML=LEG.map(([n,r,c],i)=>`<div class="lgi" style="--rc:var(${c})"><span class="dot"></span><div><b>${n}</b><small>${r}</small></div><span class="lv">${v?both(v[i]):''}</span></div>`).join('');
+}
+
+/* =====================================================================
+   SHOP SETTINGS (owner only). Saved in Supabase (site_config) and read by
+   index.html + lyrium-calendar.html. Run supabase-setup.sql once first.
+   ===================================================================== */
+let CFGS={};
+const CAT4=['Items','Classes','Packages','Maps'], SNAMES=['Sancty','Kaioken','Frost','Ekko'];
+const D_DISC={active:true,pct:20,name:'Christmas Special Offer',reason:'',ends:''};
+const D_STAFF={Sancty:{off:false,disc:true,allow:CAT4,note:''},Kaioken:{off:false,disc:true,allow:CAT4,note:''},Frost:{off:false,disc:true,allow:['Items'],note:''},Ekko:{off:false,disc:true,allow:['Maps'],note:''}};
+const D_EVENTS=[
+ {start:'2026-12-04',end:'2026-12-09',type:'mt',icon:'🛠',title:'Maintenance',time:'',note:'Server maintenance. We open on Friday!',items:[]},
+ {start:'2026-12-10',end:'',type:'beta',icon:'🧪',title:'Beta Release',time:'6:00 PM Server Time',note:'Beta release events:',items:['Bundle Giveaway','Limited Quantity Shop - 9:30 PM','Continuation of Frostval Event','Beta Items']},
+ {start:'2026-12-11',end:'',type:'class',icon:'⚔',title:'3 Tier S Classes',time:'',note:'Releasing of 3 Tier S Classes.',items:[]},
+ {start:'2026-12-15',end:'',type:'lbw',icon:'🗡',title:'First LBW',time:'',note:'Releasing of the first LBW.',items:[]},
+ {start:'2026-12-18',end:'',type:'package',icon:'🎁',title:'Classic Package [Tier S] Class',time:'',note:'Releasing of Classic Package [Tier S] Class.',items:[]},
+ {start:'2027-01-09',end:'',type:'limited',icon:'👑',title:'First Limited Package (Tier SS)',time:'',note:'Ichigo Vasto Lorde | Anime Variety',items:[]}];
+const D_STORE=[
+ {name:'Limited Package',usd:19.99,date:'2027-01-09',tag:'Ichigo Vasto Lorde',details:[],reserve:true},
+ {name:'Classic Package',usd:19.99,date:'',tag:'',details:[],reserve:true},
+ {name:'Limited Boosted Weapon',usd:12.99,date:'',tag:'',details:[],reserve:true}];
+
+function fld(f,v){
+ const L=f.l;
+ if(f.t==='check')return `<label class="chk of"><span><input type="checkbox" data-k="${f.k}"${v?' checked':''}> ${L}</span></label>`;
+ if(f.t==='multi')return `<div class="of"><b>${L}</b><div class="mc">${f.o.map(o=>`<label class="chk"><input type="checkbox" data-k="${f.k}" value="${o}"${(v||[]).includes(o)?' checked':''}> ${o}</label>`).join('')}</div></div>`;
+ if(f.t==='select')return `<label class="of">${L}<select data-k="${f.k}">${f.o.map(o=>{const [a,b]=Array.isArray(o)?o:[o,o];return `<option value="${a}"${a==v?' selected':''}>${b}</option>`}).join('')}</select></label>`;
+ if(f.t==='area')return `<label class="of full">${L}<textarea data-k="${f.k}" rows="3">${esc(Array.isArray(v)?v.join('\n'):v)}</textarea></label>`;
+ return `<label class="of">${L}<input type="${f.t||'text'}" data-k="${f.k}" value="${esc(v)}"${f.t==='number'?' step="any" min="0"':''}></label>`;
+}
+function readForm(el,F){
+ const o={}; F.forEach(f=>{const q=[...el.querySelectorAll('[data-k="'+f.k+'"]')];
+  o[f.k]=f.t==='check'?q[0].checked:f.t==='multi'?q.filter(x=>x.checked).map(x=>x.value):f.t==='area'?q[0].value.split('\n').map(x=>x.trim()).filter(Boolean):f.t==='number'?(+q[0].value||0):q[0].value.trim()});
+ return o;
+}
+async function saveCfg(k,v,sec){
+ const m=sec.querySelector('.sm'); m.textContent='Saving…';
+ const {error}=await sb.rpc('set_site_config',{p_key:k,p_value:v});
+ if(error){m.textContent='Could not save: '+error.message+' (Did you run supabase-setup.sql?)';return false}
+ CFGS[k]=v; m.textContent='Saved ✓ The shop and calendar use it the next time they load.'; return true;
+}
+async function loadCfg(){
+ const {data,error}=await sb.rpc('get_site_config'); CFGS=(!error&&data)||{};
+ buildSettings(error?'Could not load saved settings ('+error.message+'). Run supabase-setup.sql first. Showing defaults.':'');
+}
+
+function rateForm(box,sec){
+ box.innerHTML=`<div class="opts"><label class="of">₱ per $1<input type="number" step="any" min="1" id="cfRate" value="${+CFGS.rate>0?CFGS.rate:60}"></label></div><p class="note" id="cfEx"></p><div class="btns"><button class="btn" id="cfLive" type="button">Fetch live rate</button><button class="btn" id="cfCalc" type="button">Use in payout calculator</button><button class="btn main" id="cfSave" type="button">Save</button></div>`;
+ const i=box.querySelector('#cfRate'), up=()=>box.querySelector('#cfEx').textContent='Example: $10 = ₱'+Math.round(10*(+i.value||0)).toLocaleString('en-US');
+ i.oninput=up; up();
+ box.querySelector('#cfLive').onclick=async()=>{const r=await fetchRate(); if(r){i.value=Math.round(r.v*100)/100;up()}else sec.querySelector('.sm').textContent='Could not fetch the live rate.'};
+ box.querySelector('#cfCalc').onclick=()=>{$('#rate').value=i.value;calc()};
+ box.querySelector('#cfSave').onclick=()=>{const n=+i.value; if(!(n>=1&&n<=1000)){sec.querySelector('.sm').textContent='Enter a rate from 1 to 1000.';return} saveCfg('rate',n,sec)};
+}
+const DF=[{k:'active',t:'check',l:'Discount is ON'},{k:'pct',t:'number',l:'Discount %'},{k:'name',l:'Offer name (shown to buyers and on the receipt)'},{k:'reason',l:'Event / reason (e.g. Christmas, Anniversary)'},{k:'ends',t:'date',l:'Ends on (optional)'}];
+function discForm(box,sec){
+ const d={...D_DISC,...CFGS.discount};
+ box.innerHTML='<div class="opts">'+DF.map(f=>fld(f,d[f.k])).join('')+'</div><div class="btns"><button class="btn main" type="button">Save</button></div>';
+ box.querySelector('.main').onclick=()=>{const o=readForm(box,DF); o.pct=Math.min(90,Math.max(0,o.pct)); saveCfg('discount',o,sec)};
+}
+const SF=[{k:'off',t:'check',l:'NOT available right now'},{k:'disc',t:'check',l:'Gives the discount'},{k:'allow',t:'multi',l:'Allowed orders (uncheck = restricted)',o:CAT4},{k:'note',l:'Note when unavailable (optional, e.g. back on Dec 20)'}];
+const autoSub=r=>r.allow.length>=4?'All orders':r.allow.length?r.allow.join(' · ')+' only':'No orders';
+function staffForm(box,sec){
+ const R=CFGS.staff_rules||{};
+ box.innerHTML=SNAMES.map(n=>{const r={...D_STAFF[n],...R[n]};return `<div class="srow" data-n="${n}"><div class="sh"><b>${n}</b><small class="auto"></small></div><div class="opts">${SF.map(f=>fld(f,r[f.k])).join('')}</div><p class="note pv"></p></div>`}).join('')+'<div class="btns"><button class="btn main" type="button">Save</button></div>';
+ const upd=row=>{const r=readForm(row,SF),n=row.dataset.n,rest=CAT4.filter(c=>!r.allow.includes(c));
+  row.querySelector('.auto').textContent=r.off?'Not available':autoSub(r);
+  row.querySelector('.pv').textContent=r.off?`Buyers see: ${n} is not available${r.note?' ('+r.note+')':''}. Please select another staff, or if you want ${n}, reschedule to another time.`:rest.length?`Subtitle: ${autoSub(r)} · Locked when the list has: ${rest.join(', ')}`:'Subtitle: All orders · never locked.'};
+ box.querySelectorAll('.srow').forEach(row=>{upd(row);row.addEventListener('input',()=>upd(row))});
+ box.querySelector('.main').onclick=()=>{const o={};box.querySelectorAll('.srow').forEach(r=>o[r.dataset.n]=readForm(r,SF));saveCfg('staff_rules',o,sec)};
+}
+function listForm(box,sec,key,F,def,blank,addLabel,ok,sort){
+ let L=(Array.isArray(CFGS[key])?CFGS[key]:def).map(x=>({...x}));
+ box.innerHTML=`<div class="ll"></div><div class="btns"><button class="btn" data-add type="button">${addLabel}</button><button class="btn main" data-save type="button">Save</button></div>`;
+ const ll=box.querySelector('.ll'), sync=()=>{L=[...ll.querySelectorAll('.lrow')].map(r=>readForm(r,F))};
+ const draw=()=>{ll.innerHTML=L.map((x,i)=>`<div class="lrow"><div class="opts">${F.map(f=>fld(f,x[f.k])).join('')}</div><div class="obar"><button class="mini" data-up="${i}" type="button">↑ Up</button><button class="mini" data-dn="${i}" type="button">↓ Down</button><button class="mini" data-rm="${i}" type="button">Remove</button></div></div>`).join('')||'<p class="note">Nothing yet. Press the add button.</p>'};
+ ll.onclick=e=>{const b=e.target.closest('[data-rm],[data-up],[data-dn]'); if(!b)return; sync();
+  const d=b.dataset, i=+(d.rm??d.up??d.dn);
+  if(d.rm!=null)L.splice(i,1); else{const j=i+(d.up!=null?-1:1); if(j<0||j>=L.length)return; [L[i],L[j]]=[L[j],L[i]]}
+  draw()};
+ box.querySelector('[data-add]').onclick=()=>{sync();L.push({...blank});draw()};
+ box.querySelector('[data-save]').onclick=()=>{sync();let o=L.filter(ok); if(sort)o.sort(sort); L=o; draw(); saveCfg(key,o,sec)};
+ draw();
+}
+const EV_TYPES=[['mt','Maintenance'],['beta','Beta'],['class','Class'],['lbw','LBW'],['package','Package'],['limited','Limited (SS)']];
+const EF=[{k:'type',t:'select',l:'Type',o:EV_TYPES},{k:'icon',l:'Icon (emoji)'},{k:'title',l:'Title'},{k:'start',t:'date',l:'Start date'},{k:'end',t:'date',l:'End date (optional)'},{k:'time',l:'Time (optional)'},{k:'note',t:'area',l:'Description'},{k:'items',t:'area',l:'Bullet list (one per line, optional)'}];
+const STF=[{k:'name',l:'Package name'},{k:'usd',t:'number',l:'Price (USD)'},{k:'date',t:'date',l:'Release date (shows as a label)'},{k:'tag',l:'Label text (e.g. Ichigo Vasto Lorde)'},{k:'details',t:'area',l:'Details (one per line, optional)'},{k:'reserve',t:'check',l:'Reserve button is open'}];
+const SETS=[
+ ['s-rate','Exchange rate','i-coin','The shop turns every USD price into pesos with this rate. Items with a fixed ₱ price are not changed.',rateForm],
+ ['s-discount','Discounts','i-tag','Set the discount %, the event it is for, and when it ends. Buyers see it in the order list, on the staff buttons and on the receipt. Who gives the discount is set under Staff access.',discForm],
+ ['s-staff','Staff access','i-shield','Choose what each staff can take. Subtitles and the “locked” labels in the shop are made automatically from these choices.',staffForm],
+ ['s-calendar','Calendar events','i-cal','Events shown on the Release Calendar page.',(b,s)=>listForm(b,s,'events',EF,D_EVENTS,{type:'beta',icon:'🎉',title:'',start:'',end:'',time:'',note:'',items:[]},'+ Add event',x=>x.title&&x.start,(a,c)=>a.start.localeCompare(c.start))],
+ ['s-store','Store packages','i-gift','Packages shown in the shop’s Store tab. Each one gets its own label and Reserve button. Add a new package here and it appears in the shop.',(b,s)=>listForm(b,s,'store',STF,D_STORE,{name:'',usd:0,date:'',tag:'',details:[],reserve:true},'+ Add package',x=>x.name)]
+];
+function buildSettings(warn){
+ const wrap=document.querySelector('.wrap');
+ SETS.forEach(([id,t,ic,note,fn])=>{
+  let sec=wrap.querySelector(`[data-sp="${id}"]`); if(sec)sec.remove();
+  sec=document.createElement('section'); sec.className='card sb o-only'; sec.dataset.pg='set'; sec.dataset.sp=id;
+  sec.innerHTML=`<div class="ch"><div class="ic"><svg><use href="#${ic}"/></svg></div><h2>${t}</h2></div><p class="note">${note}</p><div class="body"></div><div class="sm">${esc(warn)}</div>`;
+  wrap.append(sec); fn(sec.querySelector('.body'),sec);
+ });
+ showPage(PAGE);
+}
 </script>
 
 </body></html>
