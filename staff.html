@@ -239,6 +239,21 @@ body.view-team .v-own{display:none!important}
 .chart .tip{position:absolute;top:0;z-index:2;pointer-events:none;transform:translate(-50%,-4px);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 .chart .tip b{display:block;font-size:13px}
 .chart .tip small{color:var(--muted)}
+
+/* ---------- confirm modal ---------- */
+.cfm{z-index:90;animation:fadein .15s ease-out}
+.cdlg{width:min(380px,100%);text-align:center;padding:26px 22px 20px;animation:pop .2s cubic-bezier(.2,.9,.3,1.2)}
+.cdlg h2{font-size:1.15rem;margin:14px 0 6px}
+.cdlg p{margin:0 0 20px;color:var(--muted);font-size:13.5px}
+.cic{width:56px;height:56px;margin:0 auto;border-radius:50%;display:grid;place-items:center;color:var(--a1);background:color-mix(in srgb,var(--a1) 14%,transparent);border:1px solid color-mix(in srgb,var(--a1) 32%,transparent)}
+.cic.dg{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent);border-color:color-mix(in srgb,var(--bad) 35%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--bad) 7%,transparent)}
+.cic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cbtns .btn{padding:11px 14px}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.danger:hover{filter:brightness(1.1)}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(8px)}to{opacity:1;transform:none}}
 @media(max-width:860px){
   .dock{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60}
   .setpanel{top:auto;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:60}
@@ -261,6 +276,8 @@ body.view-team .v-own{display:none!important}
  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></symbol>
  <symbol id="i-cut" viewBox="0 0 24 24"><path d="M4 12h16M7 8l-3 4 3 4M17 8l3 4-3 4"/></symbol>
 </svg>
 
@@ -825,7 +842,7 @@ $('#oList').addEventListener('change',async e=>{
  if(error)$('#msg').textContent='Update failed: '+error.message; loadOrders();
 });
 $('#oList').addEventListener('click',async e=>{
- const b=e.target.closest('[data-del]');if(!b||!confirm('Delete order #'+b.dataset.del+' permanently?'))return;
+ const b=e.target.closest('[data-del]');if(!b||!(await ask({title:'Delete order #'+b.dataset.del+'?',msg:'This removes the order permanently. You can\'t undo this.',ok:'Delete',danger:true})))return;
  const {error}=await sb.from('orders').delete().eq('id',b.dataset.del);
  if(error)$('#msg').textContent='Delete failed: '+error.message; loadOrders();
 });
@@ -876,13 +893,13 @@ $('#plList').addEventListener('click',async e=>{
  const s=e.target.closest('[data-st]');
  if(s){
   const seq=+s.dataset.seq, st=s.dataset.st, l=LOGS.find(x=>+x.seq===seq); if(!l)return;
-  if(l.status==='approved'&&st!=='approved'&&!confirm('This log is approved. Changing it removes it from the payout totals. Continue?'))return;
+  if(l.status==='approved'&&st!=='approved'&&!(await ask({title:'Change an approved log?',msg:'This log is already approved. Changing it removes it from the payout totals.',ok:'Yes, change it'})))return;
   s.disabled=true;
   const {error}=await sb.rpc('set_print_log_status',{p_seq:seq,p_status:st});
   if(error){$('#msg').textContent='Update failed: '+error.message;s.disabled=false;return}
   l.status=st; renderLogs(); calc(); loadHistory(); return;
  }
- const b=e.target.closest('[data-pldel]');if(!b||!confirm('Delete order log #'+b.dataset.pldel+' permanently?'))return;
+ const b=e.target.closest('[data-pldel]');if(!b||!(await ask({title:'Delete order log #'+b.dataset.pldel+'?',msg:'This removes the log permanently. You can\'t undo this.',ok:'Delete',danger:true})))return;
  const {error}=await sb.rpc('delete_print_log',{p_seq:+b.dataset.pldel});
  if(error)$('#msg').textContent='Delete failed: '+error.message; loadLogs(); loadHistory();
 });
@@ -913,13 +930,13 @@ $('#rsList').addEventListener('click',async e=>{
  const s=e.target.closest('[data-rs]');
  if(s){
   const id=+s.dataset.id, st=s.dataset.rs, r=RES.find(x=>+x.id===id); if(!r)return;
-  if(r.status==='approved'&&st!=='approved'&&!confirm('This reservation is approved. Changing it removes it from the payout totals. Continue?'))return;
+  if(r.status==='approved'&&st!=='approved'&&!(await ask({title:'Change an approved reservation?',msg:'This reservation is already approved. Changing it removes it from the payout totals.',ok:'Yes, change it'})))return;
   s.disabled=true;
   const {error}=await sb.rpc('set_reservation_status',{p_id:id,p_status:st});
   if(error){$('#msg').textContent='Update failed: '+error.message;s.disabled=false;return}
   r.status=st; renderRes(); calc(); loadHistory(); return;
  }
- const b=e.target.closest('[data-rsdel]');if(!b||!confirm('Delete reservation #'+b.dataset.rsdel+' permanently?'))return;
+ const b=e.target.closest('[data-rsdel]');if(!b||!(await ask({title:'Delete reservation #'+b.dataset.rsdel+'?',msg:'This removes the reservation permanently. You can\'t undo this.',ok:'Delete',danger:true})))return;
  const {error}=await sb.rpc('delete_reservation',{p_id:+b.dataset.rsdel});
  if(error)$('#msg').textContent='Delete failed: '+error.message; loadRes(); loadHistory();
 });
@@ -1012,6 +1029,26 @@ function drawCharts(){
  drawChart($('#chPool'),M,'pool','np','var(--a2)','gPool'); $('#chPoolTag').innerHTML='12 mo · '+both(M.reduce((a,m)=>a+m.pool,0));
 }
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>{clearTimeout(ro.t);ro.t=setTimeout(drawCharts,120)});['#chOwn','#chPool'].forEach(id=>{const e=$(id);if(e)ro.observe(e)})}
+
+
+/* ---------- confirm modal (replaces the browser's plain confirm box) ---------- */
+function ask({title,msg,ok='Confirm',danger=false}){
+ return new Promise(res=>{
+  const prev=document.activeElement, o=document.createElement('div'); o.className='ovl cfm';
+  o.innerHTML=`<div class="dlg cdlg" role="alertdialog" aria-modal="true" aria-labelledby="cfT" aria-describedby="cfM">
+   <div class="cic${danger?' dg':''}"><svg><use href="#${danger?'i-trash':'i-alert'}"/></svg></div>
+   <h2 id="cfT">${esc(title)}</h2><p id="cfM">${esc(msg)}</p>
+   <div class="cbtns"><button class="btn" type="button" data-r="0">Cancel</button><button class="btn ${danger?'danger':'main'}" type="button" data-r="1">${esc(ok)}</button></div></div>`;
+  const done=v=>{window.removeEventListener('keydown',key,true);o.remove();if(prev&&prev.focus)try{prev.focus()}catch(e){};res(v)};
+  const key=e=>{
+   if(e.key==='Escape'){e.stopPropagation();e.preventDefault();done(false)}
+   else if(e.key==='Tab'){const b=[...o.querySelectorAll('button')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}
+  };
+  o.addEventListener('click',e=>{if(e.target===o)return done(false);const b=e.target.closest('[data-r]');if(b)done(b.dataset.r==='1')});
+  window.addEventListener('keydown',key,true);
+  document.body.append(o); o.querySelector('[data-r="0"]').focus();   // Cancel is focused first, so Enter never deletes by accident
+ });
+}
 
 /* ---- live USD -> PHP rate (free public APIs, no key). Typing your own rate turns Auto off. ---- */
 async function fetchRate(){
