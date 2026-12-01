@@ -39,7 +39,7 @@
 /* Layout: header card, six stat tiles, two input cards, then deductions + staff payout, same clean card style as the account dashboard reference. */
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:400 14px/1.5 'Inter',system-ui,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.wrap{max-width:1180px;margin:0 auto;padding-block:68px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
 .hero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:24px;
   background:radial-gradient(420px 220px at 100% 50%,color-mix(in srgb,var(--a1) 18%,transparent),transparent 70%),var(--card)}
@@ -205,6 +205,46 @@ body.view-team .v-own{display:none!important}
 .o .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
 .o .acts .btn{padding:6px 12px;font-size:12.5px}
 .o .acts .btn:disabled{opacity:.45;cursor:default}
+
+/* ---------- top-right buttons + slide-over drawer (Order Logs / Reservations) ---------- */
+.tbtn{position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:21px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 13px inherit}
+.tbtn svg{width:18px;height:18px;fill:none;stroke:var(--a1);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tbtn:hover{border-color:color-mix(in srgb,var(--a1) 55%,var(--line))}
+.bdg{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--a1);color:var(--on);font:700 11px/20px Inter,sans-serif;font-style:normal;text-align:center}
+.scrim{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.45);backdrop-filter:blur(2px)}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:70;width:min(480px,100vw);display:flex;flex-direction:column;background:var(--card);border-left:1px solid var(--line);box-shadow:-18px 0 50px rgba(0,0,0,.35);padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(105%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+.drawer.open{transform:none;visibility:visible;transition:transform .25s ease,visibility 0s}
+.dh{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-top:env(safe-area-inset-top,0px)}
+.dtabs{display:flex;gap:6px;flex:1;min-width:0}
+.dtab{position:relative;flex:1;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font:600 13px inherit}
+.dtab[aria-selected=true]{background:var(--a1);border-color:var(--a1);color:var(--on)}
+.dtab em{font-style:normal;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:8px;background:color-mix(in srgb,currentColor 18%,transparent)}
+.drawer .pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.drawer .pane .list{flex:1;max-height:none;min-height:0}
+.drawer .note{margin-bottom:8px}
+.drawer .filters{margin:4px 0 10px}
+.ccs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.ccs:empty{display:none}
+.cc{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 6px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-size:12px;font-weight:600}
+.flag{width:20px;height:15px;object-fit:cover;border-radius:2px;vertical-align:-2px;margin-right:6px;box-shadow:0 0 0 1px var(--line)}
+.cc .flag{margin-right:0}
+.flagtxt{display:inline-block;min-width:20px;margin-right:6px;font-size:10px;font-weight:700;text-align:center;border-radius:3px;background:var(--track);color:var(--muted);padding:1px 3px}
+/* ---------- monthly sales charts ---------- */
+.chartgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.chart{position:relative;width:100%;min-height:220px}
+.chart svg{display:block;width:100%;height:220px;overflow:visible;touch-action:pan-y}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--muted);font:500 11px Inter,sans-serif}
+.chart .ln{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.chart .tip{position:absolute;top:0;z-index:2;pointer-events:none;transform:translate(-50%,-4px);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.chart .tip b{display:block;font-size:13px}
+.chart .tip small{color:var(--muted)}
+@media(max-width:860px){
+  .dock{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60}
+  .setpanel{top:auto;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:60}
+  .wrap{padding-block:16px 96px}
+  .tbtn span{display:none}.tbtn{padding:0 12px}
+}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -247,11 +287,12 @@ body.view-team .v-own{display:none!important}
       <label class="rate" title="Update the rate automatically from the internet"><input type="checkbox" id="rateAuto" checked style="width:auto"> Auto</label>
       <button class="btn" id="rateLive" type="button" title="Fetch the current USD to PHP rate now">Update rate</button>
       <button class="btn main ibtn" id="printBtn" type="button" aria-label="Print receipt" title="Print receipt" aria-haspopup="dialog"><svg><use href="#i-print"/></svg></button>
-      <button class="btn" id="reset" type="button">Clear manual</button>
     </div>
   </section>
 
   <div class="dock" id="dock">
+    <button class="tbtn" id="btnLogs" type="button" aria-haspopup="dialog"><svg><use href="#i-receipt"/></svg><span>Order Logs</span><em class="bdg" id="bgLogs" hidden></em></button>
+    <button class="tbtn" id="btnRes" type="button" aria-haspopup="dialog"><svg><use href="#i-bag"/></svg><span>Reservations</span><em class="bdg" id="bgRes" hidden></em></button>
     <button class="gear" id="gearBtn" type="button" aria-label="Settings" aria-expanded="false" aria-controls="setPanel"><svg><use href="#i-gear"/></svg></button>
     <button class="tab" id="dockTab" type="button" aria-label="Show settings" aria-expanded="false"><svg><use href="#i-chev"/></svg></button>
   </div>
@@ -265,6 +306,44 @@ body.view-team .v-own{display:none!important}
     <div class="swatches" id="sw1"><div class="lbl">Main color</div></div>
     <div class="swatches" id="sw2" style="margin-bottom:0"><div class="lbl">Second color</div></div>
   </section>
+
+
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer ord" id="drawer" aria-hidden="true" aria-label="Order Logs and Reservations">
+    <div class="dh">
+      <div class="dtabs" role="tablist">
+        <button class="dtab" id="tabLogs" type="button" role="tab" aria-selected="true">Order Logs<em id="tgLogs">0</em></button>
+        <button class="dtab" id="tabRes" type="button" role="tab" aria-selected="false">Reservations<em id="tgRes">0</em></button>
+      </div>
+      <button class="x" id="drX" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="filters">
+      <label>From<input type="date" id="plFrom"></label>
+      <label>To<input type="date" id="plTo"></label>
+    </div>
+
+    <section class="pane" id="paneLogs">
+      <p class="note" id="plNote">Every time a client presses “Print Receipt (PNG)”, their View Order list is logged here with their Player Name. Press Approve and the items are recorded in Personal Shop / Shared pool automatically. Cancel (or leave pending) and they are not counted.</p>
+      <div class="filters">
+        <label>Status<select id="plStat"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="cancelled">Cancelled</option></select></label>
+        <button class="btn" id="plRefresh" type="button">Refresh</button>
+        <span class="tag" id="plTag" style="margin-left:auto;font-size:12px;font-weight:600;color:var(--a1)">0 logs</span>
+      </div>
+      <div class="ccs" id="plCc"></div>
+      <div class="list" id="plList"></div>
+    </section>
+
+    <section class="pane" id="paneRes" hidden>
+      <p class="note">Store reservations (Limited Package, Classic Package, Limited Boosted Weapon) from the shop. Uses the date range above. Approve to add them to the Shared pool automatically.</p>
+      <div class="filters">
+        <label>Status<select id="rsStat"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="cancelled">Cancelled</option></select></label>
+        <button class="btn" id="rsRefresh" type="button">Refresh</button>
+        <span class="tag" id="rsTag" style="margin-left:auto;font-size:12px;font-weight:600;color:var(--a1)">0 reservations</span>
+      </div>
+      <div class="ccs" id="rsCc"></div>
+      <div class="list" id="rsList"></div>
+    </section>
+  </aside>
 
   <div class="ovl" id="ovl" hidden>
     <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ovlT">
@@ -298,28 +377,6 @@ body.view-team .v-own{display:none!important}
     <div class="list" id="oList"></div>
   </section>
 
-  <section class="card ord" id="plCard">
-    <div class="ch"><div class="ic two"><svg><use href="#i-receipt"/></svg></div><h2>Print logs</h2><span class="tag" id="plTag">0 logs</span></div>
-    <p class="note" id="plNote">Every time a client presses “Print Receipt (PNG)”, their View Order list is logged here with their Player Name. Press Approve and the items are recorded in Personal Shop / Shared pool automatically. Cancel (or leave pending) and they are not counted.</p>
-    <div class="filters">
-      <label>From<input type="date" id="plFrom"></label>
-      <label>To<input type="date" id="plTo"></label>
-      <label>Status<select id="plStat"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="cancelled">Cancelled</option></select></label>
-      <button class="btn" id="plRefresh" type="button">Refresh</button>
-    </div>
-    <div class="list" id="plList"></div>
-  </section>
-
-  <section class="card ord" id="rsCard">
-    <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Reservations</h2><span class="tag" id="rsTag">0 reservations</span></div>
-    <p class="note">Store reservations (Limited Package, Classic Package, Limited Boosted Weapon) from the shop. Uses the date range of Print logs. Approve to add them to the Shared pool automatically.</p>
-    <div class="filters">
-      <label>Status<select id="rsStat"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="cancelled">Cancelled</option></select></label>
-      <button class="btn" id="rsRefresh" type="button">Refresh</button>
-    </div>
-    <div class="list" id="rsList"></div>
-  </section>
-
   <section class="tiles">
     <div class="tile v-own"><div class="ic"><svg><use href="#i-wallet"/></svg></div><div><b id="tEkko">₱0</b><span>Ekko only</span></div></div>
     <div class="tile"><div class="ic"><svg><use href="#i-users"/></svg></div><div><b id="tPool">₱0</b><span>Shared pool</span></div></div>
@@ -329,20 +386,31 @@ body.view-team .v-own{display:none!important}
     <div class="tile v-own"><div class="ic two"><svg><use href="#i-trophy"/></svg></div><div><b id="tGrand">₱0</b><span>Ekko total</span></div></div>
   </section>
 
+  <div class="chartgrid">
+    <section class="card v-own">
+      <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Personal Shop sales</h2><span class="tag" id="chOwnTag"></span></div>
+      <p class="note">Total sales per month (approved orders only). Owner only.</p>
+      <div class="chart" id="chOwn"></div>
+    </section>
+    <section class="card">
+      <div class="ch"><div class="ic two"><svg><use href="#i-map"/></svg></div><h2>Shared pool sales</h2><span class="tag" id="chPoolTag"></span></div>
+      <p class="note">Total sales per month from Classes, Custom Maps and Store (approved only).</p>
+      <div class="chart" id="chPool"></div>
+    </section>
+  </div>
+
   <div class="two-col">
     <section class="card v-own">
       <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Personal Shop</h2><span class="tag">100% to Ekko</span></div>
-      <p class="note">Recorded automatically from approved print logs in the date range above. The full total goes to Ekko only.</p>
+      <p class="note">Recorded automatically from approved Order Logs in the selected date range. The full total goes to Ekko only.</p>
       <div id="ekkoRows"></div>
-      <div class="ded"><div>Other (any amount)<small>Manual one-off in USD. Negative is OK.</small></div><input type="number" step="any" id="ekkoOther" value="0" aria-label="Other amount in dollars"></div>
       <div class="total"><span>Ekko-only total</span><b id="ekkoTotal">₱0</b></div>
     </section>
 
     <section class="card">
       <div class="ch"><div class="ic two"><svg><use href="#i-map"/></svg></div><h2>Shared pool</h2><span class="tag">Sancty · Kaioken · Ekko</span></div>
-      <p class="note">Classes, Custom Maps and Store sales, recorded automatically from approved print logs in the date range above. Deductions come off first, then the rest is split 3 ways.</p>
+      <p class="note">Classes, Custom Maps and Store sales, recorded automatically from approved Order Logs in the date range set in the Order Logs panel. Deductions come off first, then the rest is split 3 ways.</p>
       <div id="poolRows"></div>
-      <div class="ded"><div>Other (any amount)<small>Manual one-off in USD. Negative is OK.</small></div><input type="number" step="any" id="poolOther" value="0" aria-label="Other amount in dollars"></div>
       <div class="total"><span>Shared pool total</span><b id="poolTotal">₱0</b></div>
     </section>
   </div>
@@ -367,7 +435,7 @@ body.view-team .v-own{display:none!important}
   </div>
 
 
-  <p class="foot">Prices are in USD from the shop, with ₱ converted at the rate above (editable). Personal Shop and Shared pool only count approved print logs in the date range of the Print logs card, using what the client actually paid (discounts included). Deductions are entered in ₱. Use the Other rows for one-off amounts that are not in a log.</p>
+  <p class="foot">Prices are in USD from the shop, with ₱ converted at the rate above (editable). Personal Shop and Shared pool only count approved Order Logs in the date range set inside the Order Logs panel, using what the client actually paid (discounts included). Deductions are entered in ₱.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -378,7 +446,7 @@ function showOwn(){return ROLE==='owner'&&VIEW==='owner'}
 const setH=(id,v)=>{const e=document.querySelector(id);if(e)e.innerHTML=v};
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const POOL_CATS=['Maps','Store','Classes'];   // everything else is Personal Shop (Ekko only)
-let LOGS=[], RES=[];
+let LOGS=[], RES=[], HIST=null;
 const SWATCHES = ['pink','green','orange','blue','purple','red','teal','gold']; // names match the --c-name colors above
 const DEDS = [
  {k:'Server',role:'Server funds',amt:3000,c:'var(--p-server)'},
@@ -475,7 +543,7 @@ function approved(){            // lines from approved print logs, net of discou
 }
 function drawLines(id,list){
   const box=document.querySelector(id); if(!box)return;
-  if(!list.length){box.innerHTML='<p class="note" style="margin:6px 0 0">No approved orders in this date range yet. Approve a log in Print logs.</p>';return}
+  if(!list.length){box.innerHTML='<p class="note" style="margin:6px 0 0">No approved orders in this date range yet. Approve a log in Order Logs.</p>';return}
   let cat='',h='';
   list.forEach(g=>{
     if(g.c!==cat){cat=g.c;h+='<div class="cat">'+esc(cat)+'</div>'}
@@ -487,6 +555,20 @@ function rankList(items){
   const max=Math.max(...items.map(i=>i.v),1);
   return items.map((i,n)=>`<div class="rank"><i style="color:${i.c}">${n+1}</i><div><div class="top"><span>${i.n}${i.s?` <small>${i.s}</small>`:''}</span><span>${both(i.v)}</span></div><div class="bar"><u style="width:${Math.max(0,i.v)/max*100}%;background:${i.c}"></u></div></div></div>`).join('');
 }
+
+/* ---------- country flags (image from flagcdn, falls back to the 2-letter code) ---------- */
+const REGN=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region'})}catch(e){return null}})();
+function flag(cc){
+ cc=String(cc||'').trim().toUpperCase(); if(!/^[A-Z]{2}$/.test(cc))return '';
+ let nm=cc; try{nm=(REGN&&REGN.of(cc))||cc}catch(e){}
+ const l=cc.toLowerCase();
+ return `<img class="flag" src="https://flagcdn.com/w40/${l}.png" srcset="https://flagcdn.com/w80/${l}.png 2x" width="20" height="15" alt="${cc}" title="${esc(nm)}" loading="lazy" onerror="this.outerHTML='<b class=&quot;flagtxt&quot;>${cc}</b>'">`;
+}
+function ccChips(rows,get){
+ const m=new Map(); rows.forEach(r=>{const c=String(get(r)||'').toUpperCase(); if(/^[A-Z]{2}$/.test(c))m.set(c,(m.get(c)||0)+1)});
+ return [...m].sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<span class="cc">${flag(c)}${c} · ${n}</span>`).join('');
+}
+function setBadge(id,n){const e=document.getElementById(id); if(!e)return; e.textContent=n>99?'99+':n; e.hidden=!n}
 let lastData=null;
 function calc(){
   rate = +$('#rate').value>0 ? +$('#rate').value : 60;
@@ -521,6 +603,7 @@ function calc(){
   ]);
   lastData={ekko,pool,paid,left,share,grand,note:$('#rnote').value.trim()};
   lastReceipt=receipt(lastData);
+ if(typeof HIST!=='undefined'&&HIST)drawCharts();
 }
 let lastReceipt='';
 function receipt(o){
@@ -550,7 +633,6 @@ function receipt(o){
 }
 buildDeds();
 document.addEventListener('input',calc);
-$('#reset').onclick=()=>{['#ekkoOther','#poolOther'].forEach(x=>{const e=$(x);if(e)e.value=0});calc();$('#msg').textContent='Manual amounts cleared.'};
 calc();
 
 /* ---------- print receipt pop up + downloads ---------- */
@@ -702,7 +784,7 @@ function applyRole(role){
   const {data:{session}}=await sb.auth.getSession(); if(!session)return kick();
   const {data}=await sb.rpc('is_staff'); if(data!==true){await sb.auth.signOut();return kick()}
   const {data:role}=await sb.rpc('my_role'); if(role!=='owner'&&role!=='staff')return kick();
-  applyRole(role); document.getElementById('gate').remove(); initLogs();
+  applyRole(role); document.getElementById('gate').remove(); initLogs(); loadHistory();
   sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')kick()});
   const t=new Date(),f=new Date(t.getFullYear(),t.getMonth(),1),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   if($('#oFrom')){$('#oFrom').value=iso(f);$('#oTo').value=iso(t);loadOrders()}
@@ -729,7 +811,7 @@ function renderOrders(){
  $('#oList').innerHTML=ORD.length?'':'<p class="note">No orders in this range.</p>';
  ORD.forEach(o=>{
   const d=document.createElement('div');d.className='o '+o.status;
-  d.innerHTML=`<div class="top"><span>#${o.id} · ${esc(o.player_name)}</span><span>${both(+o.total_usd)}</span></div>
+  d.innerHTML=`<div class="top"><span>#${o.id} · ${flag(o.country)}${esc(o.player_name)}</span><span>${both(+o.total_usd)}</span></div>
    <small>${new Date(o.created_at).toLocaleString()}${ROLE==='owner'?` · ${esc(o.payment||'-')} · Staff: ${esc(o.staff_choice||'-')}${o.discount_pct?` · ${o.discount_pct}% off`:''}`:''}</small>
    <ul>${(o.order_items||[]).map(i=>`<li>${esc(i.name)} — $${(+i.line_usd).toFixed(2)}${i.boost_label?` <small>(${esc(i.boost_label)} +$${(+i.boost_usd).toFixed(2)})</small>`:''}</li>`).join('')}</ul>
    ${ROLE==='owner'?`<div class="acts"><select data-id="${o.id}"><option value="new">New</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select><button class="btn" data-del="${o.id}" type="button">Delete</button></div>`:''}`;
@@ -776,13 +858,14 @@ function renderLogs(){
   const its=(l.items||[]).filter(i=>own||POOL_CATS.includes(i.category)), st=l.status||'pending';
   if(its.length&&(want==='all'||want===st))shown.push({l,its,st});
  });
- $('#plTag').textContent=shown.length+' log'+(shown.length===1?'':'s');
- list.innerHTML=shown.length?'':'<p class="note">No logs in this range.</p>';
+ $('#plTag').textContent=shown.length+' log'+(shown.length===1?'':'s'); $('#plCc').innerHTML=ccChips(shown,x=>x.l.country);
+ const pend=LOGS.filter(l=>(l.status||'pending')==='pending'&&(l.items||[]).some(i=>own||POOL_CATS.includes(i.category))).length; setBadge('bgLogs',pend); $('#tgLogs').textContent=shown.length;
+ list.innerHTML=shown.length?'':'<p class="note">No order logs in this range.</p>';
  shown.forEach(({l,its,st})=>{
   const f=1-(+l.discount_pct||0)/100, pool=its.filter(i=>POOL_CATS.includes(i.category)).reduce((a,i)=>a+ +i.line_usd,0);
   const amount=own&&l.total_usd!=null?+l.total_usd:pool*f;
   const d=document.createElement('div');d.className='o '+st;
-  d.innerHTML=`<div class="top"><span>${l.player_name?esc(l.player_name):'<i>No name</i>'} <small>#${l.seq}</small></span><span>${both(amount)}</span></div>
+  d.innerHTML=`<div class="top"><span>${flag(l.country)}${l.player_name?esc(l.player_name):'<i>No name</i>'} <small>#${l.seq}</small></span><span>${both(amount)}</span></div>
    <small><span class="chip st-${st}">${st}</span> ${new Date(l.created_at).toLocaleString()}${own?` · ${esc(l.payment||'-')} · Staff: ${esc(l.staff_choice||'-')}`:' · Shared pool items only'}${+l.discount_pct?` · ${+l.discount_pct}% off`:''}</small>
    <ul>${its.map(i=>`<li>${esc(i.name)} — $${(+i.line_usd).toFixed(2)}${own?` <small>[${POOL_CATS.includes(i.category)?'Shared pool':'Personal shop'}]</small>`:''}${(i.options&&i.options.length)?`<br><small>${i.options.map(o=>esc(o.t)).join(' · ')}</small>`:''}</li>`).join('')}</ul>
    <div class="acts"><button class="btn main" data-st="approved" data-seq="${l.seq}" type="button"${st==='approved'?' disabled':''}>Approve</button><button class="btn" data-st="cancelled" data-seq="${l.seq}" type="button"${st==='cancelled'?' disabled':''}>Cancel</button>${st!=='pending'?`<button class="btn" data-st="pending" data-seq="${l.seq}" type="button">Undo</button>`:''}${ROLE==='owner'?`<button class="btn" data-pldel="${l.seq}" type="button">Delete</button>`:''}</div>`;
@@ -797,11 +880,11 @@ $('#plList').addEventListener('click',async e=>{
   s.disabled=true;
   const {error}=await sb.rpc('set_print_log_status',{p_seq:seq,p_status:st});
   if(error){$('#msg').textContent='Update failed: '+error.message;s.disabled=false;return}
-  l.status=st; renderLogs(); calc(); return;
+  l.status=st; renderLogs(); calc(); loadHistory(); return;
  }
- const b=e.target.closest('[data-pldel]');if(!b||!confirm('Delete print log #'+b.dataset.pldel+' permanently?'))return;
+ const b=e.target.closest('[data-pldel]');if(!b||!confirm('Delete order log #'+b.dataset.pldel+' permanently?'))return;
  const {error}=await sb.rpc('delete_print_log',{p_seq:+b.dataset.pldel});
- if(error)$('#msg').textContent='Delete failed: '+error.message; loadLogs();
+ if(error)$('#msg').textContent='Delete failed: '+error.message; loadLogs(); loadHistory();
 });
 
 /* ---- Store reservations: own logs, Approve / Cancel, approved ones go to the Shared pool ---- */
@@ -815,11 +898,11 @@ async function loadRes(){
 function renderRes(){
  const list=$('#rsList'); if(!list)return;
  const want=$('#rsStat').value, shown=RES.filter(r=>want==='all'||r.status===want);
- $('#rsTag').textContent=shown.length+' reservation'+(shown.length===1?'':'s');
+ $('#rsTag').textContent=shown.length+' reservation'+(shown.length===1?'':'s'); $('#rsCc').innerHTML=ccChips(shown,r=>r.country); setBadge('bgRes',RES.filter(r=>(r.status||'pending')==='pending').length); $('#tgRes').textContent=shown.length;
  list.innerHTML=shown.length?'':'<p class="note">No reservations in this range.</p>';
  shown.forEach(r=>{
   const st=r.status||'pending', d=document.createElement('div'); d.className='o '+st;
-  d.innerHTML=`<div class="top"><span>${esc(r.ign)} <small>Reserved · #${r.id}</small></span><span>${both(+r.total_usd)}</span></div>
+  d.innerHTML=`<div class="top"><span>${flag(r.country)}${esc(r.ign)} <small>Reserved · #${r.id}</small></span><span>${both(+r.total_usd)}</span></div>
    <small><span class="chip st-${st}">${st}</span> ${new Date(r.created_at).toLocaleString()} · Discord: ${esc(r.discord)} · ${esc(r.payment)}</small>
    <ul><li>${esc(r.item)} — QTY ${+r.qty}</li></ul>
    <div class="acts"><button class="btn main" data-rs="approved" data-id="${r.id}" type="button"${st==='approved'?' disabled':''}>Approve</button><button class="btn" data-rs="cancelled" data-id="${r.id}" type="button"${st==='cancelled'?' disabled':''}>Cancel</button>${st!=='pending'?`<button class="btn" data-rs="pending" data-id="${r.id}" type="button">Undo</button>`:''}${ROLE==='owner'?`<button class="btn" data-rsdel="${r.id}" type="button">Delete</button>`:''}</div>`;
@@ -834,12 +917,101 @@ $('#rsList').addEventListener('click',async e=>{
   s.disabled=true;
   const {error}=await sb.rpc('set_reservation_status',{p_id:id,p_status:st});
   if(error){$('#msg').textContent='Update failed: '+error.message;s.disabled=false;return}
-  r.status=st; renderRes(); calc(); return;
+  r.status=st; renderRes(); calc(); loadHistory(); return;
  }
  const b=e.target.closest('[data-rsdel]');if(!b||!confirm('Delete reservation #'+b.dataset.rsdel+' permanently?'))return;
  const {error}=await sb.rpc('delete_reservation',{p_id:+b.dataset.rsdel});
- if(error)$('#msg').textContent='Delete failed: '+error.message; loadRes();
+ if(error)$('#msg').textContent='Delete failed: '+error.message; loadRes(); loadHistory();
 });
+
+
+/* =====================================================================
+   DRAWER — Order Logs / Reservations open from the top-right buttons
+   ===================================================================== */
+const drawer=$('#drawer'), scrim=$('#scrim');
+function showTab(t){
+ $('#paneLogs').hidden=t!=='logs'; $('#paneRes').hidden=t!=='res';
+ $('#tabLogs').setAttribute('aria-selected',String(t==='logs')); $('#tabRes').setAttribute('aria-selected',String(t==='res'));
+}
+function openDrawer(t){showTab(t); drawer.classList.add('open'); drawer.setAttribute('aria-hidden','false'); scrim.hidden=false; $('#drX').focus()}
+function closeDrawer(){drawer.classList.remove('open'); drawer.setAttribute('aria-hidden','true'); scrim.hidden=true}
+$('#btnLogs').onclick=()=>openDrawer('logs'); $('#btnRes').onclick=()=>openDrawer('res');
+$('#tabLogs').onclick=()=>showTab('logs'); $('#tabRes').onclick=()=>showTab('res');
+$('#drX').onclick=closeDrawer; scrim.onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.classList.contains('open'))closeDrawer()});
+
+/* =====================================================================
+   MONTHLY SALES CHARTS — last 12 months, approved only (same math as the payout)
+   Personal Shop = owner only. Shared pool = everyone.
+   ===================================================================== */
+async function loadHistory(){
+ if(!sb)return;
+ const t=new Date(), from=new Date(t.getFullYear(),t.getMonth()-11,1).toISOString();
+ try{
+  const [a,b]=await Promise.all([sb.rpc('list_print_logs',{p_from:from,p_to:null}),sb.rpc('list_reservations',{p_from:from,p_to:null})]);
+  if(a.error&&b.error)throw a.error;
+  HIST={logs:a.data||[],res:b.data||[]}; drawCharts();
+ }catch(e){
+  ['#chOwn','#chPool'].forEach(id=>{const el=$(id); if(el)el.innerHTML='<p class="note">Could not load the sales history.</p>'});
+ }
+}
+function monthly(){
+ const t=new Date(), M=[], idx={};
+ for(let i=11;i>=0;i--){
+  const d=new Date(t.getFullYear(),t.getMonth()-i,1), k=d.getFullYear()+'-'+d.getMonth();
+  idx[k]=M.length; M.push({d,own:0,pool:0,no:0,np:0});
+ }
+ const slot=ts=>{const d=new Date(ts); return idx[d.getFullYear()+'-'+d.getMonth()]};
+ HIST.logs.filter(l=>l.status==='approved').forEach(l=>{
+  const m=M[slot(l.created_at)]; if(!m)return; const f=1-(+l.discount_pct||0)/100; let o=0,p=0;
+  (l.items||[]).forEach(i=>{const v=(+i.line_usd||0)*f; if(POOL_CATS.includes(i.category)){m.pool+=v;p=1}else{m.own+=v;o=1}});
+  m.np+=p; m.no+=o;
+ });
+ HIST.res.filter(r=>r.status==='approved').forEach(r=>{const m=M[slot(r.created_at)]; if(!m)return; m.pool+=+r.total_usd||0; m.np++});
+ return M;
+}
+function splinePath(P){
+ let d='M'+P[0][0]+','+P[0][1];
+ for(let i=0;i<P.length-1;i++){
+  const p0=P[i-1]||P[i], p1=P[i], p2=P[i+1], p3=P[i+2]||p2, lo=Math.min(p1[1],p2[1]), hi=Math.max(p1[1],p2[1]);
+  const c1y=Math.min(hi,Math.max(lo,p1[1]+(p2[1]-p0[1])/6)), c2y=Math.min(hi,Math.max(lo,p2[1]-(p3[1]-p1[1])/6));
+  d+=' C'+(p1[0]+(p2[0]-p0[0])/6)+','+c1y+' '+(p2[0]-(p3[0]-p1[0])/6)+','+c2y+' '+p2[0]+','+p2[1];
+ }
+ return d;
+}
+function niceMax(v){if(v<=0)return 10; const e=Math.pow(10,Math.floor(Math.log10(v))), n=v/e; return (n<=1?1:n<=2?2:n<=5?5:10)*e}
+const shortUsd=v=>'$'+(v>=1000?(v/1000).toFixed(v>=10000?0:1).replace(/\.0$/,'')+'k':Math.round(v));
+function drawChart(el,rows,key,cnt,color,gid){
+ if(!el)return;
+ const W=Math.max(280,el.clientWidth||600), H=220, L=44, R=14, T=14, B=28, iw=W-L-R, ih=H-T-B;
+ const vals=rows.map(r=>r[key]), top=niceMax(Math.max(...vals)), step=iw/(rows.length-1);
+ const X=i=>L+i*step, Y=v=>T+ih-(v/top)*ih, P=vals.map((v,i)=>[+X(i).toFixed(1),+Y(v).toFixed(1)]);
+ const line=splinePath(P), area=line+' L'+P[P.length-1][0]+','+(T+ih)+' L'+P[0][0]+','+(T+ih)+' Z';
+ const mon=rows.map(r=>r.d.toLocaleString('en-US',{month:'short'})), stride=W<520?2:1;
+ let g='',x='';
+ for(let k=0;k<=4;k++){const v=top*k/4,y=Y(v); g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-8}" y="${y+4}" text-anchor="end">${shortUsd(v)}</text>`}
+ rows.forEach((r,i)=>{if((rows.length-1-i)%stride===0)x+=`<text class="ax" x="${X(i)}" y="${H-8}" text-anchor="middle">${mon[i]}${r.d.getMonth()===0?" '"+String(r.d.getFullYear()).slice(2):''}</text>`});
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly sales, last 12 months">
+  <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${color};stop-opacity:.45"/><stop offset="1" style="stop-color:${color};stop-opacity:0"/></linearGradient></defs>
+  ${g}${x}<path d="${area}" fill="url(#${gid})"/><path class="ln" d="${line}" style="stroke:${color}"/>
+  <g class="hv" hidden><line class="gl" y1="${T}" y2="${T+ih}" style="stroke:${color};stroke-dasharray:3 3"/><circle r="5" style="fill:${color};stroke:var(--card);stroke-width:2"/></g>
+ </svg><div class="tip" hidden></div>`;
+ const svg=el.querySelector('svg'), hv=svg.querySelector('.hv'), tip=el.querySelector('.tip'), vl=hv.querySelector('line'), dot=hv.querySelector('circle');
+ const show=cx=>{
+  const r=svg.getBoundingClientRect(), px=(cx-r.left)/r.width*W, i=Math.max(0,Math.min(rows.length-1,Math.round((px-L)/step)));
+  hv.hidden=false; vl.setAttribute('x1',X(i)); vl.setAttribute('x2',X(i)); dot.setAttribute('cx',X(i)); dot.setAttribute('cy',Y(vals[i]));
+  tip.hidden=false; tip.innerHTML=`<small>${rows[i].d.toLocaleString('en-US',{month:'long',year:'numeric'})}</small><b>${both(vals[i])}</b><small>${rows[i][cnt]} order${rows[i][cnt]===1?'':'s'}</small>`;
+  tip.style.left=Math.max(70,Math.min(W-70,X(i)/W*r.width))+'px';
+ };
+ svg.addEventListener('pointermove',e=>show(e.clientX)); svg.addEventListener('pointerdown',e=>show(e.clientX));
+ svg.addEventListener('pointerleave',()=>{hv.hidden=true;tip.hidden=true});
+}
+function drawCharts(){
+ if(!HIST)return; const M=monthly();
+ if(showOwn()||ROLE==='owner'){drawChart($('#chOwn'),M,'own','no','var(--a1)','gOwn'); const t=$('#chOwnTag'); if(t)t.innerHTML='12 mo · '+both(M.reduce((a,m)=>a+m.own,0))}
+ drawChart($('#chPool'),M,'pool','np','var(--a2)','gPool'); $('#chPoolTag').innerHTML='12 mo · '+both(M.reduce((a,m)=>a+m.pool,0));
+}
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>{clearTimeout(ro.t);ro.t=setTimeout(drawCharts,120)});['#chOwn','#chPool'].forEach(id=>{const e=$(id);if(e)ro.observe(e)})}
 
 /* ---- live USD -> PHP rate (free public APIs, no key). Typing your own rate turns Auto off. ---- */
 async function fetchRate(){
