@@ -68,6 +68,7 @@ h1{color:#6E0B10;text-align:center;margin:0 0 4px;font-size:clamp(1.3rem,4.5vw,2
 .card.wide{width:min(100%,460px)}
 .card h3{margin:0;color:#6E0B10;font-size:1.05rem}
 .php{font-size:.62em;font-weight:400}
+.rl{display:inline-block;margin:2px 0 6px;padding:3px 10px;border-radius:99px;background:#6E0B10;color:#FFF3D0;font:700 .72rem Cinzel,Georgia,serif;letter-spacing:.5px}
 .price{color:#B3171C;font:800 1.15rem Cinzel,Georgia,serif}
 .card ul{margin:0;padding-left:18px;text-align:left;font-size:.88rem}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
@@ -456,7 +457,7 @@ input[type=number]{width:100%;font:inherit;font-size:.85rem;padding:7px 8px;back
  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ovT">
   <div class="dh"><h2 id="ovT">Listed Items</h2><button class="btn" id="cl">Close</button></div>
   <div class="sec" id="lines"></div>
-  <div class="dsc" id="dsc" hidden>Christmas Special Offer (<span id="dp"></span>% off): −<span id="dv"></span></div>
+  <div class="dsc" id="dsc" hidden><span id="dn"></span> (<span id="dp"></span>% off): −<span id="dv"></span></div>
   <div class="tot">Total: <span id="tt"></span></div>
 
   <div class="sec two">
@@ -549,9 +550,13 @@ input[type=number]{width:100%;font:inherit;font-size:.85rem;padding:7px 8px;back
    • Staff locks:  needs:'Maps'  -> locked unless the list has that category
                    deny:[...]    -> locked if the list has any of these categories
    ===================================================================== */
-const RATE = 60; // pesos per 1 dollar (editable)
-const DISCOUNT = 0.20; // Christmas Special Offer (kapag pumili ng staff na may disc:1)
-const OFFER_NAME = 'Christmas Special Offer';
+/* Rate / discount / staff rules / store packages are now edited in the Staff Panel (Shop Settings).
+   The values below are only the fallback if nothing has been saved there yet. */
+const CFG=(()=>{try{return JSON.parse(localStorage.getItem('lyr-cfg'))||{}}catch(e){return{}}})();
+const _D=CFG.discount||{}, _TODAY=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const RATE = +CFG.rate>0 ? +CFG.rate : 60; // pesos per 1 dollar
+const DISCOUNT = (_D.active===false || (_D.ends&&_TODAY>_D.ends)) ? 0 : (_D.pct!=null ? Math.min(90,Math.max(0,+_D.pct))/100 : 0.20);
+const OFFER_NAME = _D.name || 'Christmas Special Offer';
 
 const LINKS = {
   discord: 'https://discord.gg/uMdP5fTcXE',
@@ -637,6 +642,24 @@ const CATS = [
  ]}
 ];
 
+/* ---- staff rules from the Staff Panel: availability, allowed orders, discount, automatic subtitles ---- */
+(function(){
+ const R=CFG.staff_rules; if(!R)return; const ALL=['Items','Classes','Packages','Maps'];
+ STAFF.forEach(s=>{const r=R[s.name]; if(!r)return;
+  const al=(r.allow||ALL).filter(c=>ALL.includes(c));
+  s.off=!!r.off; s.offNote=r.note||''; s.disc=r.disc?1:0; s.allow=al; delete s.needs; delete s.deny;
+  s.skills=s.off?'Not available':al.length>=4?'All orders':al.length?al.join(' · ')+' only':'No orders';
+ });
+})();
+/* ---- Store packages from the Staff Panel (label + Reserve button per package) ---- */
+if(Array.isArray(CFG.store)){
+ const hx=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ CATS.find(c=>c.name==='Store').products=CFG.store.filter(x=>x&&x.name).map(x=>{
+  const d=x.date?new Date(x.date+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'', t=[d,x.tag].filter(Boolean).join(' · ');
+  return {name:x.name,usd:+x.usd||0,preview:true,details:(x.details||[]).map(hx),rl:t?'📅 '+hx(t):'',closed:x.reserve===false};
+ });
+}
+
 // Walking characters (g: 'm' male / 'f' female). No name = NPC.
 const WALK = [
  {n:'Ekko',    g:'m',hair:'#3a2a6a',robe:'#7a4fb0'},
@@ -668,7 +691,8 @@ const discOf = ()=> (S.staff && S.staff.disc) ? DISCOUNT : 0;
 const net = (t,d)=>({usd:t.usd*(1-d), php:t.php*(1-d)});
 const PCT = Math.round(DISCOUNT*100);
 $('#dp').textContent=PCT;
-$('#xm').textContent=OFFER_NAME+': '+PCT+'% OFF';
+$('#dn').textContent=OFFER_NAME;
+$('#xm').textContent=DISCOUNT?OFFER_NAME+': '+PCT+'% OFF'+(_D.reason?' · '+_D.reason:''):'';
 
 /* ---------- SOUND ---------- */
 const SFX=(()=>{
@@ -917,7 +941,7 @@ function puff(box,lvl){
 /* ---------- cards ---------- */
 function makeCard(p){
  const el=document.createElement('article');el.className='card'+(p.wide?' wide':'');
- el.innerHTML=`<h3>${p.name}</h3><div class="price"></div><ul>${(p.details||[]).map(d=>`<li>${d}</li>`).join('')}</ul>`;
+ el.innerHTML=`<h3>${p.name}</h3>${p.rl?`<div class="rl">${p.rl}</div>`:''}<div class="price"></div><ul>${(p.details||[]).map(d=>`<li>${d}</li>`).join('')}</ul>`;
  const price=el.querySelector('.price');
  const sm=document.createElement('div');sm.className='smoke';el.prepend(sm);
  const ctrls=(p.options||[]).map(o=>{
@@ -956,7 +980,7 @@ function makeCard(p){
   }
  }
  UPD.push(upd);upd();
- if(p.preview){const b=document.createElement('button');b.className='btn';b.textContent='Reserve';b.onclick=()=>rvOpen(p);el.append(b)}
+ if(p.preview){const b=document.createElement('button');b.className='btn';b.textContent='Reserve';b.onclick=()=>rvOpen(p);if(p.closed){b.textContent='Reservations not open yet';b.disabled=true}el.append(b)}
  else{const b=document.createElement('button');b.className='btn';b.textContent='Add to Game';
   b.onclick=()=>{cart.push({name:p.name,cat:p.cat,base:p,subs:sel()});count();SFX.add();akReact('happy');fly(b);showNote();b.textContent='Added ✓';setTimeout(()=>b.textContent='Add to Game',900)};el.append(b)}
  return el;
@@ -1002,7 +1026,7 @@ const count=()=>{$('#cnt').textContent=cart.length;renderOv()};
 function choiceBtns(box,list,key){
  list.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='ch'+(s.swf?' full':'');
   b.style.cssText=`--c:${s.color};--ink:${s.ink||'#fff'}`;
-  b.innerHTML=`${key==='staff'&&!s.swf?`<span class="av" data-id="${s.discordId||''}">${s.name[0]}</span>`:''}<b>${s.name}</b>${s.skills?`<small>${s.skills}</small>`:''}${s.disc?`<small><b>${PCT}% OFF</b></small>`:''}<small class="lk" hidden></small>`;
+  b.innerHTML=`${key==='staff'&&!s.swf?`<span class="av" data-id="${s.discordId||''}">${s.name[0]}</span>`:''}<b>${s.name}</b>${s.skills?`<small>${s.skills}</small>`:''}${s.disc&&DISCOUNT?`<small><b>${PCT}% OFF</b></small>`:''}<small class="lk" hidden></small>`;
   s._b=b;
   b.onclick=()=>{if(b.disabled)return;S[key]=s;box.querySelectorAll('.ch').forEach(x=>x.classList.toggle('sel',x===b));renderOv()};box.append(b)});
 }
@@ -1010,7 +1034,9 @@ choiceBtns($('#staff'),STAFF,'staff');choiceBtns($('#pay'),PAYMENTS,'pay');
 
 /* Staff locks: Ekko = kailangan may Map; Frost = bawal kapag may Package / Class (at Map) */
 function lockMsg(s){
- const cats=new Set(cart.map(l=>l.cat));
+ if(s.off)return '!'+s.name+' is not available'+(s.offNote?' ('+s.offNote+')':'')+'. Please select another staff, or if you want '+s.name+', reschedule to another time.';
+ const cats=new Set(cart.filter(l=>!l.base.preview).map(l=>l.cat));
+ if(s.allow){const bad=[...cats].filter(c=>!s.allow.includes(c)); if(bad.length)return '!'+s.name+' can\'t take: '+bad.join(', ')+'. Please pick another staff.'; return ''}
  if(s.needs&&!cats.has(s.needs))return s.lockMsg||'Locked';
  if(s.deny&&s.deny.some(x=>cats.has(x)))return s.lockMsg||'Locked';
  return '';
@@ -1019,8 +1045,8 @@ function updLocks(){
  STAFF.forEach(s=>{
   if(!s._b)return;
   const m=lockMsg(s),k=s._b.querySelector('.lk');
-  s._b.disabled=!!m;s._b.title=m?'Locked: '+m:'';
-  if(k){k.textContent=m?'Locked: '+m:'';k.hidden=!m}
+  s._b.disabled=!!m;s._b.title=m?m.replace(/^!/,''):'';
+  if(k){k.textContent=m?(m[0]==='!'?m.slice(1):'Locked: '+m):'';k.hidden=!m}
   if(m&&S.staff===s){S.staff=null;s._b.classList.remove('sel')}
  });
 }
@@ -1608,6 +1634,18 @@ $('#rvPrint').onclick=async()=>{
  }catch(e){toast('Could not make the receipt. Please try again.')}
  btn.disabled=false;
 };
+
+/* ---- fresh shop settings from the Staff Panel ---- */
+(async function(){
+ try{
+  const r=await fetch(SB_URL+'/rest/v1/rpc/get_site_config',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:'{}'});
+  if(!r.ok)return; const c=JSON.stringify(await r.json());
+  if(c===localStorage.getItem('lyr-cfg'))return;
+  localStorage.setItem('lyr-cfg',c);
+  if(!cart.length&&!document.querySelector('.ov:not([hidden])'))location.reload();
+  else toast('The shop was just updated. Refresh the page after your order.');
+ }catch(e){}
+})();
 </script>
 </body>
 </html>
