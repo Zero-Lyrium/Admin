@@ -111,6 +111,27 @@ input[type=number],input[type=text]{width:100%;min-width:0;background:var(--card
 .rank .top span:last-child{text-align:right}
 .rate{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--muted)}
 .rate input{width:64px}
+.wmap{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card2);overflow:hidden}
+.wmap svg{display:block;width:100%;height:auto}
+.wmap .gr{stroke:var(--line);stroke-width:.5;fill:none}
+.wmap .ld{fill:color-mix(in srgb,var(--fg) 7%,var(--card2));stroke:color-mix(in srgb,var(--fg) 55%,transparent);stroke-width:.6;stroke-linejoin:round}
+.wmap .sea{fill:var(--card2);stroke:color-mix(in srgb,var(--fg) 35%,transparent);stroke-width:.4}
+.wmap .pt{cursor:pointer;outline:none}
+.wmap .pt .h{fill:var(--a1);opacity:.25;transform-box:fill-box;transform-origin:center;animation:wmp 2.6s ease-out infinite}
+.wmap .pt .c{fill:var(--a1);stroke:var(--card);stroke-width:1}
+.wmap .pt:hover .c,.wmap .pt:focus .c{stroke:var(--fg)}
+@keyframes wmp{0%{transform:scale(.6);opacity:.45}100%{transform:scale(2.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.wmap .pt .h{animation:none}}
+.wmap .tip{position:absolute;pointer-events:none;transform:translate(-50%,-125%);background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.wmap .tip small{color:var(--muted)}
+.mapfoot{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sv-card .vr{cursor:default}
+.autorate{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 12px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:600 12px/1 inherit;font-family:inherit;cursor:pointer}
+.autorate:hover{border-color:color-mix(in srgb,var(--a1) 50%,var(--line))}
+.autorate .dotc{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);background:transparent;transition:background .2s,border-color .2s,box-shadow .2s}
+.autorate[aria-checked=true] .dotc{background:var(--a1);border-color:var(--a1);box-shadow:0 0 0 4px color-mix(in srgb,var(--a1) 22%,transparent)}
+.autorate b{font-weight:700;color:var(--fg);min-width:20px;text-align:left}
+.autorate[aria-checked=true] b{color:var(--a1)}
 input[type=text]{text-align:left}
 .paper{background:var(--paper);color:var(--ink);font-family:'Courier Prime','Courier New',monospace;font-size:12.5px;line-height:1.5;padding:24px 18px;max-width:440px;margin:0 auto;border-radius:3px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow-x:auto}
 .paper pre{margin:0;font:inherit;white-space:pre;width:max-content;margin-inline:auto}
@@ -199,8 +220,10 @@ body.view-team .v-own{display:none!important}
 .arow .nm{min-width:0;overflow-wrap:anywhere}
 .arow .qty{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .arow .sum{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
-.ord .o.approved{border-color:color-mix(in srgb,var(--c-green) 55%,var(--line))}
-.chip.st-approved{color:var(--c-green);background:color-mix(in srgb,var(--c-green) 14%,transparent);border-color:color-mix(in srgb,var(--c-green) 30%,transparent)}
+.ord .o.approved{border-color:color-mix(in srgb,var(--c-orange) 55%,var(--line))}
+.ord .o.done{border-color:color-mix(in srgb,var(--c-green) 55%,var(--line))}
+.chip.st-done{color:var(--c-green);background:color-mix(in srgb,var(--c-green) 14%,transparent);border-color:color-mix(in srgb,var(--c-green) 30%,transparent)}
+.chip.st-approved{color:var(--c-orange);background:color-mix(in srgb,var(--c-orange) 14%,transparent);border-color:color-mix(in srgb,var(--c-orange) 30%,transparent)}
 .chip.st-cancelled{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}
 .chip.st-pending{color:var(--muted);background:transparent;border-color:var(--line)}
 .o .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
@@ -415,6 +438,30 @@ body.view-team .v-own{display:none!important}
 @keyframes gshine{to{transform:translateX(100%)}}
 #gate .gmeta{display:flex;justify-content:space-between;margin-top:10px;font:400 18px Teko,sans-serif;letter-spacing:.1em;color:#9a9aa4}
 #gate .gmeta b{font-weight:500;color:#fff;font-variant-numeric:tabular-nums}
+
+/* ---------- loading screen v2: plain bold white logo, techy black world map, pink top-left / orange bottom-right ---------- */
+#gate .gwrap{filter:none}
+#gate .gl{color:#fff;background:none;-webkit-background-clip:border-box;background-clip:border-box;font-weight:700;letter-spacing:.1em;margin-right:-.1em;text-shadow:0 0 30px rgba(255,255,255,.18)}
+#gate .gl::after{display:none}
+#gate .glref{display:none}
+#gate .o1{background:#e0307a;opacity:.42;width:48vmax;height:48vmax;left:-16vmax;top:-18vmax}
+#gate .o2{background:#ffa21f;opacity:.36;width:48vmax;height:48vmax;right:-16vmax;bottom:-18vmax}
+#gate .o3{display:none}
+#gate .r1{background:conic-gradient(from 0deg,transparent 0,#e0307a 14%,transparent 36%,#ffa21f 62%,transparent 82%);opacity:.42}
+#gate .r2{background:conic-gradient(from 180deg,transparent 0,#ffa21f 16%,transparent 42%,#e0307a 66%,transparent 88%);opacity:.3}
+#gate .gbar u{background:linear-gradient(90deg,#e0307a,#ffa21f);box-shadow:0 0 16px rgba(255,162,31,.45)}
+#gate .gmap{position:absolute;left:50%;top:50%;width:max(100vw,150vh);translate:-50% -50%;opacity:.95;-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 30%,transparent 78%);mask-image:radial-gradient(ellipse at 50% 50%,#000 30%,transparent 78%)}
+#gate .gmap{overflow:hidden}
+#gate .gtrack{display:flex;width:200%;animation:gslide 90s linear infinite;will-change:transform}
+#gate .gmap svg{display:block;width:50%;flex:none;height:auto}
+#gate .gmap .gg{stroke:rgba(255,255,255,.07);stroke-width:.4;fill:none}
+#gate .gmap .gld{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.5);stroke-width:.6;stroke-linejoin:round}
+#gate .gmap .gdot{animation:gblink 2.4s ease-in-out infinite}
+#gate .scan{position:absolute;left:0;right:0;height:2px;top:0;background:linear-gradient(90deg,transparent,#e0307a,#ffa21f,transparent);opacity:.5;filter:blur(.5px);animation:gscan 6s linear infinite}
+@keyframes gslide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes gblink{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes gscan{from{transform:translateY(-10vh)}to{transform:translateY(110vh)}}
+@media (prefers-reduced-motion:reduce){#gate .gmap .gdot,#gate .scan,#gate .gtrack{animation:none}}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -449,14 +496,15 @@ body.view-team .v-own{display:none!important}
   <nav>
     <div class="grp"><span>Overview</span><button class="nv" data-v="dash" type="button"><svg><use href="#i-chart"/></svg>Dashboard</button></div>
     <div class="grp"><span>Payouts</span><button class="nv o-only" data-v="owner" type="button"><svg><use href="#i-wallet"/></svg>Owner</button><button class="nv" data-v="team" type="button"><svg><use href="#i-users"/></svg>Staff Team</button></div>
+    <div class="grp st-only"><span>Store</span><button class="nv" data-v="store-view" type="button"><svg><use href="#i-gift"/></svg>Store packages</button></div>
     <div class="grp o-only"><span>Shop Settings</span><button class="nv" data-v="s-rate" type="button"><svg><use href="#i-coin"/></svg>Exchange rate</button><button class="nv" data-v="s-staff" type="button"><svg><use href="#i-shield"/></svg>Staff Status</button><button class="nv" data-v="s-calendar" type="button"><svg><use href="#i-cal"/></svg>Calendar events</button><button class="nv" data-v="s-store" type="button"><svg><use href="#i-gift"/></svg>Store packages</button></div>
   </nav>
   <div class="who"><b id="who">…</b><button class="btn" id="logout" type="button">Log out</button></div>
 </aside>
 <div id="gate" role="status" aria-live="polite">
- <div class="gbg"><i class="grid"></i><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="ring r1"></i><i class="ring r2"></i><i class="beam"></i></div>
+ <div class="gbg"><i class="grid"></i><div class="gmap" id="gmap" aria-hidden="true"></div><i class="scan"></i><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="ring r1"></i><i class="ring r2"></i><i class="beam"></i></div>
  <div class="gc">
-  <div class="gwrap"><div class="gl" data-t="LYRIUM AQ">LYRIUM AQ</div><div class="glref" data-t="LYRIUM AQ" aria-hidden="true">LYRIUM AQ</div></div>
+  <div class="gwrap"><div class="gl" data-t="LYRIUM AQ">LYRIUM AQ</div></div>
   <div class="gsub">STAFF PANEL</div>
   <div class="gbar"><u id="gfill"></u></div>
   <div class="gmeta"><span id="gmsg">Starting up</span><b><span id="gpct">0</span>%</b></div>
@@ -486,9 +534,10 @@ window.GL=(function(){
       <div class="meta"><span>Owner <b>Ekko</b></span><span class="chip">Staff Team</span><span>Sancty · Kaioken · Frost</span></div>
     </div>
     <div class="btns">
-      <label class="rate">₱ per $1<input id="rate" type="number" step="any" min="1" value="60" aria-label="Pesos per dollar"></label>
-      <label class="rate" title="Update the rate automatically from the internet"><input type="checkbox" id="rateAuto" checked style="width:auto"> Auto</label>
-      <button class="btn" id="rateLive" type="button" title="Fetch the current USD to PHP rate now">Update rate</button>
+      <input id="rate" type="hidden" value="60">
+      <input type="checkbox" id="rateAuto" checked hidden>
+      <button id="rateLive" type="button" hidden></button>
+      <button class="autorate" id="autoDot" type="button" role="switch" aria-checked="true" aria-label="Auto rate (₱ per $1)" title="Auto rate is On"><i class="dotc"></i><span>Auto rate</span><b id="autoTxt">On</b></button>
       <button class="btn main ibtn" id="printBtn" type="button" aria-label="Print receipt" title="Print receipt" aria-haspopup="dialog"><svg><use href="#i-print"/></svg></button>
     </div>
   </section>
@@ -533,7 +582,7 @@ window.GL=(function(){
     <section class="pane" id="paneLogs">
       <p class="note" id="plNote">Every time a client presses “Print Receipt (PNG)”, their View Order list is logged here with their Player Name. Press Approve and the items are recorded in Personal Shop / Shared pool automatically. Cancel (or leave pending) and they are not counted.</p>
       <div class="filters">
-        <label>Status<select id="plStat"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="cancelled">Cancelled</option></select></label>
+        <label>Status<select id="plStat"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select></label>
         <button class="btn" id="plRefresh" type="button">Refresh</button>
         <span class="tag" id="plTag" style="margin-left:auto;font-size:12px;font-weight:600;color:var(--a1)">0 logs</span>
       </div>
@@ -544,7 +593,7 @@ window.GL=(function(){
     <section class="pane" id="paneRes" hidden>
       <p class="note">Store reservations (Limited Package, Classic Package, Limited Boosted Weapon) from the shop. Uses the date range above. Approve to add them to the Shared pool automatically.</p>
       <div class="filters">
-        <label>Status<select id="rsStat"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="cancelled">Cancelled</option></select></label>
+        <label>Status<select id="rsStat"><option value="all">All</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="done">Done</option><option value="cancelled">Cancelled</option></select></label>
         <button class="btn" id="rsRefresh" type="button">Refresh</button>
         <span class="tag" id="rsTag" style="margin-left:auto;font-size:12px;font-weight:600;color:var(--a1)">0 reservations</span>
       </div>
@@ -597,12 +646,12 @@ window.GL=(function(){
   <div class="chartgrid" data-pg="dash">
     <section class="card o-only">
       <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Personal Shop sales</h2><span class="tag" id="chOwnTag"></span></div>
-      <p class="note">Total sales per month (approved orders only). Owner only.</p>
+      <p class="note">Total sales per month (Done = fully paid orders only). Owner only.</p>
       <div class="chart" id="chOwn"></div>
     </section>
     <section class="card">
       <div class="ch"><div class="ic two"><svg><use href="#i-map"/></svg></div><h2>Shared pool sales</h2><span class="tag" id="chPoolTag"></span></div>
-      <p class="note">Total sales per month from Classes, Custom Maps and Store (approved only).</p>
+      <p class="note">Total sales per month from Classes, Custom Maps and Store (Done only).</p>
       <div class="chart" id="chPool"></div>
     </section>
   </div>
@@ -610,14 +659,14 @@ window.GL=(function(){
   <div class="two-col" data-pg="pay">
     <section class="card v-own">
       <div class="ch"><div class="ic"><svg><use href="#i-bag"/></svg></div><h2>Personal Shop</h2><span class="tag">100% to Ekko</span></div>
-      <p class="note">Recorded automatically from approved Order Logs in the selected date range. The full total goes to Ekko only.</p>
+      <p class="note">Recorded automatically from Done Order Logs (fully paid) in the selected date range. The full total goes to Ekko only.</p>
       <div id="ekkoRows"></div>
       <div class="total"><span>Ekko-only total</span><b id="ekkoTotal">₱0</b></div>
     </section>
 
     <section class="card">
       <div class="ch"><div class="ic two"><svg><use href="#i-map"/></svg></div><h2>Shared pool</h2><span class="tag">Sancty · Kaioken · Ekko</span></div>
-      <p class="note">Classes, Custom Maps and Store sales, recorded automatically from approved Order Logs in the date range set in the Order Logs panel. Deductions come off first, then the rest is split 3 ways.</p>
+      <p class="note">Classes, Custom Maps and Store sales, recorded automatically from Done Order Logs (fully paid) in the date range set in the Order Logs panel. Deductions come off first, then the rest is split 3 ways.</p>
       <div id="poolRows"></div>
       <div class="total"><span>Shared pool total</span><b id="poolTotal">₱0</b></div>
     </section>
@@ -643,13 +692,32 @@ window.GL=(function(){
   </div>
 
 
+  <section class="card" data-pg="dash" id="mapCard">
+    <div class="ch"><div class="ic two"><svg><use href="#i-map"/></svg></div><h2>Where orders come from</h2><span class="tag" id="mapTag"></span></div>
+    <p class="note">Every country with an order or reservation in the last 12 months (cancelled ones not counted). Tap a dot to see the country.</p>
+    <div class="wmap" id="wmap"></div>
+    <div class="mapfoot" id="mapCc"></div>
+  </section>
+
+  <section class="card sv-card" data-pg="dash">
+    <div class="ch"><div class="ic"><svg><use href="#i-gift"/></svg></div><h2>Store packages</h2><span class="tag svTag"></span></div>
+    <p class="note">Packages in the shop’s Store tab, with their Reserve button status.</p>
+    <div class="vl svList"></div>
+  </section>
+
+  <section class="card sv-card" data-pg="sv">
+    <div class="ch"><div class="ic"><svg><use href="#i-gift"/></svg></div><h2>Store packages</h2><span class="tag svTag"></span></div>
+    <p class="note">Packages in the shop’s Store tab. View only: the Owner edits these in Shop Settings.</p>
+    <div class="vl svList"></div>
+  </section>
+
   <section class="card" data-pg="dash">
     <div class="ch"><div class="ic two"><svg><use href="#i-users"/></svg></div><h2>Legend</h2><span class="tag">Payout · selected date range</span></div>
     <p class="note">Everyone on the payout, with their role. Colors match the breakdown and charts.</p>
     <div class="lg" id="legend"></div>
   </section>
 
-  <p class="foot" data-pg="pay">Prices are in USD from the shop, with ₱ converted at the rate above (editable). Personal Shop and Shared pool only count approved Order Logs in the date range set inside the Order Logs panel, using what the client actually paid (discounts included). Deductions are entered in ₱.</p>
+  <p class="foot" data-pg="pay">Prices are in USD from the shop, with ₱ converted at the Auto rate (turn it Off with the circle at the top right to use the manual rate from Shop Settings). Personal Shop and Shared pool only count Done (fully paid) Order Logs in the date range set inside the Order Logs panel, using what the client actually paid (discounts included). Deductions are entered in ₱.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -740,7 +808,7 @@ function buildDeds(){
 }
 function approved(){            // lines from approved print logs, net of discount, grouped per product
   const own=showOwn(), ek=new Map(), pl=new Map();
-  LOGS.filter(l=>l.status==='approved').forEach(l=>{
+  LOGS.filter(l=>l.status==='done').forEach(l=>{
     const f=1-(+l.discount_pct||0)/100;
     (l.items||[]).forEach(i=>{
       const isPool=POOL_CATS.includes(i.category); if(!isPool&&!own)return;
@@ -748,7 +816,7 @@ function approved(){            // lines from approved print logs, net of discou
       g.q++; g.u+=(+i.line_usd||0)*f; m.set(k,g);
     });
   });
-  RES.filter(r=>r.status==='approved').forEach(r=>{
+  RES.filter(r=>r.status==='done').forEach(r=>{
     const k='Store|'+r.item, g=pl.get(k)||{c:'Store',n:r.item,q:0,u:0};
     g.q+=+r.qty||0; g.u+=+r.total_usd||0; pl.set(k,g);
   });
@@ -757,7 +825,7 @@ function approved(){            // lines from approved print logs, net of discou
 }
 function drawLines(id,list){
   const box=document.querySelector(id); if(!box)return;
-  if(!list.length){box.innerHTML='<p class="note" style="margin:6px 0 0">No approved orders in this date range yet. Approve a log in Order Logs.</p>';return}
+  if(!list.length){box.innerHTML='<p class="note" style="margin:6px 0 0">No Done orders in this date range yet. Approve a log, then mark it Done once it is fully paid.</p>';return}
   let cat='',h='';
   list.forEach(g=>{
     if(g.c!==cat){cat=g.c;h+='<div class="cat">'+esc(cat)+'</div>'}
@@ -988,9 +1056,9 @@ function applyRole(role){
  if(role!=='owner'){                       // staff: owner-only parts are REMOVED from the page, not just hidden
   const r=$('#ekkoRows'); if(r)r.innerHTML='';
   document.querySelectorAll('.v-own,.o-only').forEach(e=>e.remove());
- }
+ }else{ document.querySelectorAll('.st-only,[data-pg="sv"]').forEach(e=>e.remove()); }
  document.querySelectorAll('.nv').forEach(b=>b.onclick=()=>setPage(b.dataset.v));
- setView(role==='owner'?'owner':'team'); setPage('dash');
+ setView(role==='owner'?'owner':'team'); setPage('dash'); drawStoreView();
 }
 (async function gate(){
  if(!sb){GL.msg('Supabase is not set up yet (see SB_URL).');return}
@@ -1002,7 +1070,7 @@ function applyRole(role){
   GL.to(62,'Verifying staff access');
   const {data:role}=await sb.rpc('my_role'); if(role!=='owner'&&role!=='staff')return kick();
   GL.to(84,'Loading your panel');
-  applyRole(role); GL.done(); initLogs(); loadHistory(); if(role==='owner')loadCfg();
+  applyRole(role); GL.done(); initLogs(); loadHistory(); if(role==='owner')loadCfg(); else loadStoreView();
   sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')kick()});
   const t=new Date(),f=new Date(t.getFullYear(),t.getMonth(),1),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   if($('#oFrom')){$('#oFrom').value=iso(f);$('#oTo').value=iso(t);loadOrders()}
@@ -1057,7 +1125,7 @@ $('#oRefresh').onclick=loadOrders;['#oFrom','#oTo','#oStat'].forEach(x=>$(x).add
 function initLogs(){
  const t=new Date(),f=new Date(t.getFullYear(),t.getMonth(),1),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
  $('#plFrom').value=iso(f);$('#plTo').value=iso(t);
- if(ROLE!=='owner')$('#plNote').textContent='Every time a client prints their receipt, the Shared pool items in their order are logged here. Press Approve to record them in the Shared pool automatically.';
+ if(ROLE!=='owner')$('#plNote').textContent='Every time a client prints their receipt, the Shared pool items in their order are logged here. Press Approve first, then Done once the client has fully paid. Only Done logs are recorded in the Shared pool.';
  $('#plStat').onchange=renderLogs;$('#rsStat').onchange=renderRes;$('#plRefresh').onclick=loadLogs;$('#rsRefresh').onclick=loadRes;['#plFrom','#plTo'].forEach(x=>$(x).addEventListener('change',loadLogs));
  loadLogs();
 }
@@ -1086,7 +1154,7 @@ function renderLogs(){
   d.innerHTML=`<div class="top"><span>${flag(l.country)}${l.player_name?esc(l.player_name):'<i>No name</i>'} <small>#${l.seq}</small></span><span>${both(amount)}</span></div>
    <small><span class="chip st-${st}">${st}</span> ${new Date(l.created_at).toLocaleString()}${own?` · ${esc(l.payment||'-')} · Staff: ${esc(l.staff_choice||'-')}`:' · Shared pool items only'}${+l.discount_pct?` · ${+l.discount_pct}% off`:''}</small>
    <ul>${its.map(i=>`<li>${esc(i.name)} — $${(+i.line_usd).toFixed(2)}${own?` <small>[${POOL_CATS.includes(i.category)?'Shared pool':'Personal shop'}]</small>`:''}${(i.options&&i.options.length)?`<br><small>${i.options.map(o=>esc(o.t)).join(' · ')}</small>`:''}</li>`).join('')}</ul>
-   <div class="acts"><button class="btn main" data-st="approved" data-seq="${l.seq}" type="button"${st==='approved'?' disabled':''}>Approve</button><button class="btn" data-st="cancelled" data-seq="${l.seq}" type="button"${st==='cancelled'?' disabled':''}>Cancel</button>${st!=='pending'?`<button class="btn" data-st="pending" data-seq="${l.seq}" type="button">Undo</button>`:''}${ROLE==='owner'?`<button class="btn" data-pldel="${l.seq}" type="button">Delete</button>`:''}</div>`;
+   <div class="acts"><button class="btn${st==='pending'?' main':''}" data-st="approved" data-seq="${l.seq}" type="button"${st!=='pending'?' disabled':''}>Approve</button>${st==='approved'?`<button class="btn main" data-st="done" data-seq="${l.seq}" type="button" title="Mark as Done once fully paid. Only Done orders are recorded in the payout.">Done</button>`:''}<button class="btn" data-st="cancelled" data-seq="${l.seq}" type="button"${st==='cancelled'||st==='done'?' disabled':''}>Cancel</button>${st!=='pending'?`<button class="btn" data-st="pending" data-seq="${l.seq}" type="button">Undo</button>`:''}${ROLE==='owner'?`<button class="btn" data-pldel="${l.seq}" type="button">Delete</button>`:''}</div>`;
   list.append(d);
  });
 }
@@ -1094,10 +1162,10 @@ $('#plList').addEventListener('click',async e=>{
  const s=e.target.closest('[data-st]');
  if(s){
   const seq=+s.dataset.seq, st=s.dataset.st, l=LOGS.find(x=>+x.seq===seq); if(!l)return;
-  if(l.status==='approved'&&st!=='approved'&&!(await ask({title:'Change an approved log?',msg:'This log is already approved. Changing it removes it from the payout totals.',ok:'Yes, change it'})))return;
+  if(l.status==='done'&&st!=='done'&&!(await ask({title:'Change a Done log?',msg:'This log is already Done (fully paid). Changing it removes it from the payout totals.',ok:'Yes, change it'})))return;
   s.disabled=true;
   const {error}=await sb.rpc('set_print_log_status',{p_seq:seq,p_status:st});
-  if(error){$('#msg').textContent='Update failed: '+error.message;s.disabled=false;return}
+  if(error){$('#msg').textContent='Update failed: '+error.message+(st==='done'?' (Run the status SQL so the database accepts "done".)':'');s.disabled=false;return}
   l.status=st; renderLogs(); calc(); loadHistory(); return;
  }
  const b=e.target.closest('[data-pldel]');if(!b||!(await ask({title:'Delete order log #'+b.dataset.pldel+'?',msg:'This removes the log permanently. You can\'t undo this.',ok:'Delete',danger:true})))return;
@@ -1123,7 +1191,7 @@ function renderRes(){
   d.innerHTML=`<div class="top"><span>${flag(r.country)}${esc(r.ign)} <small>Reserved · #${r.id}</small></span><span>${both(+r.total_usd)}</span></div>
    <small><span class="chip st-${st}">${st}</span> ${new Date(r.created_at).toLocaleString()} · Discord: ${esc(r.discord)} · ${esc(r.payment)}</small>
    <ul><li>${esc(r.item)} — QTY ${+r.qty}</li></ul>
-   <div class="acts"><button class="btn main" data-rs="approved" data-id="${r.id}" type="button"${st==='approved'?' disabled':''}>Approve</button><button class="btn" data-rs="cancelled" data-id="${r.id}" type="button"${st==='cancelled'?' disabled':''}>Cancel</button>${st!=='pending'?`<button class="btn" data-rs="pending" data-id="${r.id}" type="button">Undo</button>`:''}${ROLE==='owner'?`<button class="btn" data-rsdel="${r.id}" type="button">Delete</button>`:''}</div>`;
+   <div class="acts"><button class="btn${st==='pending'?' main':''}" data-rs="approved" data-id="${r.id}" type="button"${st!=='pending'?' disabled':''}>Approve</button>${st==='approved'?`<button class="btn main" data-rs="done" data-id="${r.id}" type="button" title="Mark as Done once fully paid. Only Done reservations are recorded in the payout.">Done</button>`:''}<button class="btn" data-rs="cancelled" data-id="${r.id}" type="button"${st==='cancelled'||st==='done'?' disabled':''}>Cancel</button>${st!=='pending'?`<button class="btn" data-rs="pending" data-id="${r.id}" type="button">Undo</button>`:''}${ROLE==='owner'?`<button class="btn" data-rsdel="${r.id}" type="button">Delete</button>`:''}</div>`;
   list.append(d);
  });
 }
@@ -1131,10 +1199,10 @@ $('#rsList').addEventListener('click',async e=>{
  const s=e.target.closest('[data-rs]');
  if(s){
   const id=+s.dataset.id, st=s.dataset.rs, r=RES.find(x=>+x.id===id); if(!r)return;
-  if(r.status==='approved'&&st!=='approved'&&!(await ask({title:'Change an approved reservation?',msg:'This reservation is already approved. Changing it removes it from the payout totals.',ok:'Yes, change it'})))return;
+  if(r.status==='done'&&st!=='done'&&!(await ask({title:'Change a Done reservation?',msg:'This reservation is already Done (fully paid). Changing it removes it from the payout totals.',ok:'Yes, change it'})))return;
   s.disabled=true;
   const {error}=await sb.rpc('set_reservation_status',{p_id:id,p_status:st});
-  if(error){$('#msg').textContent='Update failed: '+error.message;s.disabled=false;return}
+  if(error){$('#msg').textContent='Update failed: '+error.message+(st==='done'?' (Run the status SQL so the database accepts "done".)':'');s.disabled=false;return}
   r.status=st; renderRes(); calc(); loadHistory(); return;
  }
  const b=e.target.closest('[data-rsdel]');if(!b||!(await ask({title:'Delete reservation #'+b.dataset.rsdel+'?',msg:'This removes the reservation permanently. You can\'t undo this.',ok:'Delete',danger:true})))return;
@@ -1180,12 +1248,12 @@ function monthly(){
   idx[k]=M.length; M.push({d,own:0,pool:0,no:0,np:0});
  }
  const slot=ts=>{const d=new Date(ts); return idx[d.getFullYear()+'-'+d.getMonth()]};
- HIST.logs.filter(l=>l.status==='approved').forEach(l=>{
+ HIST.logs.filter(l=>l.status==='done').forEach(l=>{
   const m=M[slot(l.created_at)]; if(!m)return; const f=1-(+l.discount_pct||0)/100; let o=0,p=0;
   (l.items||[]).forEach(i=>{const v=(+i.line_usd||0)*f; if(POOL_CATS.includes(i.category)){m.pool+=v;p=1}else{m.own+=v;o=1}});
   m.np+=p; m.no+=o;
  });
- HIST.res.filter(r=>r.status==='approved').forEach(r=>{const m=M[slot(r.created_at)]; if(!m)return; m.pool+=+r.total_usd||0; m.np++});
+ HIST.res.filter(r=>r.status==='done').forEach(r=>{const m=M[slot(r.created_at)]; if(!m)return; m.pool+=+r.total_usd||0; m.np++});
  return M;
 }
 function splinePath(P){
@@ -1225,12 +1293,104 @@ function drawChart(el,rows,key,cnt,color,gid){
  svg.addEventListener('pointerleave',()=>{hv.hidden=true;tip.hidden=true});
 }
 function drawCharts(){
+ if(typeof drawMap==='function')drawMap();
  if(!HIST)return; const M=monthly();
  if(showOwn()||ROLE==='owner'){drawChart($('#chOwn'),M,'own','no','var(--a1)','gOwn'); const t=$('#chOwnTag'); if(t)t.innerHTML='12 mo · '+both(M.reduce((a,m)=>a+m.own,0))}
  drawChart($('#chPool'),M,'pool','np','var(--a2)','gPool'); $('#chPoolTag').innerHTML='12 mo · '+both(M.reduce((a,m)=>a+m.pool,0));
 }
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>{clearTimeout(ro.t);ro.t=setTimeout(drawCharts,120)});['#chOwn','#chPool'].forEach(id=>{const e=$(id);if(e)ro.observe(e)})}
 
+
+/* =====================================================================
+   STORE PACKAGES (read-only list for dashboard + staff page)
+   ===================================================================== */
+let STORE_ERR='';
+function drawStoreView(){
+ const L=(Array.isArray(CFGS.store)?CFGS.store:(STORE_ERR?[]:D_STORE));
+ document.querySelectorAll('.svList').forEach(b=>{
+  b.innerHTML=L.length?L.map(x=>`<div class="vr"><span class="vid">#${x.id||''}</span><div class="vm">${stRow(x)}</div></div>`).join(''):`<p class="note">${esc(STORE_ERR||'No store packages yet.')}</p>`;
+ });
+ document.querySelectorAll('.svTag').forEach(t=>t.textContent=L.length+' package'+(L.length===1?'':'s'));
+}
+async function loadStoreView(){
+ try{const {data,error}=await sb.rpc('get_site_config'); if(error)throw error; CFGS=data||{}; STORE_ERR='';}
+ catch(e){STORE_ERR='Store packages are not shared with staff yet. The Owner needs to allow staff to read them (see the SQL notes).'}
+ drawStoreView();
+}
+
+/* =====================================================================
+   WORLD MAP — dots for every country that placed an order / reservation
+   (equirectangular, simple hand-built continent shapes, no external data)
+   ===================================================================== */
+const MAPW=720, MAPH=284, MLAT0=84, MLAT1=-58;
+const mx=lo=>(lo+180)/360*MAPW, my=la=>(MLAT0-la)/(MLAT0-MLAT1)*MAPH;
+const LAND=[
+ [-168,66,-162,70,-156,71.5,-141,69.5,-128,70,-115,68.5,-95,72,-85,69,-82,66,-94,60,-93,57,-85,55,-82,52,-79,52,-78,58,-77,62,-70,61,-65,60,-61,56,-56,52,-60,48,-66,45,-70,43.5,-70,41.5,-74,40.5,-76,37,-76,35,-81,31,-80,26,-82,26.5,-83,29,-85,30,-89,30,-92,29.5,-97,27.5,-97.5,22,-96,19,-94.5,18,-91,18.8,-90.5,21,-87,21.5,-88,18,-88.5,16,-84,15.8,-83.3,12,-83.5,10,-81.5,9,-79.5,9.5,-77.3,8.7,-78,7.2,-80,7.3,-82.8,8.2,-85.7,10,-87.5,13,-91,14,-94,16,-96,15.7,-101,17.5,-105.5,20,-105.5,23,-109,26,-112.5,29.5,-114.7,31.5,-112.3,27,-110,23.3,-112,24.5,-114.5,28.5,-117,32.5,-120.5,34.5,-122.5,37.5,-124,40.5,-124.5,46,-124.7,48.5,-123,49,-127,51,-130,54.5,-133,57,-137,58.8,-141,60,-147,61,-152,59,-154,57.5,-158,56,-164,54.7,-158,58.5,-162,60,-165,62,-161,64.5,-168,65.5],
+ [-73,78,-60,82,-30,83.5,-20,81,-18,76,-22,70,-30,68,-40,65,-43,60,-50,62,-53,67,-56,72,-68,76],
+ [-80,73,-68,70,-62,66,-65,63,-72,64,-78,65,-90,70],
+ [-85,22,-80,23,-74,20,-78,20],[-74,19.8,-69,19.5,-68.5,18.3,-72,18],
+ [-24,65.5,-18,66.3,-14,65,-18,63.4,-22.5,63.8],
+ [-77.3,8.7,-75,11,-72,12,-68,10.5,-62,10.5,-60,8.5,-57,6,-52,5,-50,1,-50,-1,-44,-2.5,-40,-3,-35,-5.5,-35,-9,-39,-14,-39,-18,-41,-22,-45,-23.5,-48.5,-26,-48.5,-28.5,-52,-33,-54,-34.8,-58,-34.5,-57,-37,-62,-39,-65,-41,-64.5,-43,-67.5,-46,-66,-48,-69,-51,-68.5,-53,-65,-55,-71,-54.5,-74,-52,-75.5,-47,-73.5,-42,-73.5,-37,-71.5,-30,-70.5,-22,-70.3,-18.3,-76,-14,-79,-8,-81.2,-5,-80,-2.5,-80.5,0,-78.7,1.5,-77.5,4,-77.4,7],
+ [-9.5,37,-9,43,-2,43.5,-1.5,46,-4.5,48.5,-1.5,49.5,2,51,5,53.3,8.5,55,8,57,10.5,57.7,10.5,54.5,14,54,19,54.5,21,57,24,59.5,30,60,22,60.5,21.5,63,25,65,21,65,17.5,62.5,19,60,16.5,57.5,12.5,56,11,59,8,58,5,59.5,5,62,10,64,14,68,19.5,70,26,71,31,70,41,67,33,66.5,41,64.5,40,66,44,66.5,53,68.5,60,69,68,68.5,72,73,80,73.5,88,75.5,100,77,112,76,113,73.5,128,72,140,72.5,150,71.5,160,69.5,170,70,180,69,180,65,177,62.5,170,60,163,59.5,163,57,156.5,51,155.5,57.5,150,59.5,143,59,137,54,141,52.5,140,48,135,43.5,132,43,129.5,41,128,39,129.5,36,126.5,34.5,126,37.5,125,39.5,121.5,39,122,40.5,118,39,119,37,122.5,37,120,35,121.8,31,122,29.5,119.5,25.5,116.5,22.8,111,21.5,108,21.5,106,19.5,108.5,15.5,109.2,11.5,106,9,104.5,8.7,105,10.5,103,10.5,100.5,13.5,99.5,10,100.3,6.5,103.4,4,104,1.5,101.5,2.8,100.2,5.5,98.5,8,98.5,12,97.5,16.5,94.5,16,94,19,92,21.5,91,22.5,89,22,86.5,20,85,19.5,82,17,80,15,80.2,11,78.5,8.5,77,8,75,12.5,73,17.5,72.7,21,70,21,68.5,23.5,66.5,25.5,62,25,57,25.7,56.5,27.2,54,26.7,51,28.8,50,30,48.5,30,48,29.5,49,27.5,50.2,26.2,50.8,24.7,51.5,24.2,53,24.1,55.5,25.3,56.3,26.3,56.3,24.8,58.5,23.7,59.8,22.3,58,20,55.5,17.5,52,16,48,14,45,12.8,43.3,12.7,42.8,15.3,41,19,38.5,23.5,36,27.5,34.9,28,34.3,31.3,35.5,33.8,36,36.2,34,36.6,32,36.2,30,36.3,28,36.8,26.5,38.3,26.2,39.5,26,40.8,24,40.8,23,40,24,38,22.8,36.5,21.5,37,21,38.5,19.5,40,19.5,41.8,18,42.5,15.5,44.2,13.7,45.2,12.3,45.3,12.5,44,14,42.5,16,41.9,18.5,40.1,17,39,16.5,38.4,15.7,40.2,14,40.8,12.4,41.6,10.5,43,8.8,44.4,7,43.7,4.5,43.4,3.2,43,3.2,41.9,0.8,41,-0.3,39.5,0,38.7,-0.8,37.6,-2.2,36.7,-4.5,36.7,-5.6,36,-6.5,36.9,-8.9,37],
+ [-5.5,36,-2,35.2,3,36.8,10,37.2,11,35,10,33.5,15,32.3,20,32,20,30.5,25,31.8,32,31.2,34,31,32.5,29.8,35,28,37,22,39,16,43,12.5,51,11.8,51,10.4,48,5,42,-1,39,-5,39.5,-10,40.5,-15,35,-20,35.5,-24,32.5,-26,32.8,-28.5,30,-31.5,27,-33.5,22,-34,18.5,-34.2,18,-31.5,15,-27,14.5,-22,11.8,-17,13.5,-12,13,-9,12.2,-5.5,9,-1,9.5,3.5,8,4.5,5,6,1,6,-4,5.2,-8,4.5,-11.5,7,-13.5,9.5,-17,14.7,-16.5,19,-17,21,-15,26.5,-10,29.5,-9.7,31,-6.8,34],
+ [49.3,-12,50.4,-15.5,47,-25,44,-24.5,43.5,-21,44.5,-16.5,47.5,-14.5],
+ [113.5,-22,114,-26,115,-34,118,-35,123.5,-33.8,129,-31.7,134,-32.7,138,-35.5,140,-38,144,-38.3,146.5,-39,150,-37.5,153,-31,153.5,-27,150.8,-22.5,146,-19,145.4,-15,143.5,-14,142.5,-10.8,141.5,-13,141,-17,139.5,-17.5,136.5,-15.7,135.5,-12.2,132,-11.5,129.5,-14.8,126,-14,123.5,-17,122,-18,117,-20.5],
+ [145,-41,148.3,-41,147,-43.5],
+ [172.7,-34.5,175.5,-37,178,-38,175,-41.5,174.5,-39.5,173,-39],[172.7,-40.5,174,-41.7,171,-44.5,169,-46.6,166.5,-46,168.5,-44,171.5,-42],
+ [140,41.5,141.5,41.5,142,39.5,141,37,140.8,35.5,138,34.6,135.5,33.5,132,33.8,130.8,33.9,131,35.5,134,35.7,136.8,37.3,139.5,38.5,140,40],
+ [140,42.5,141.5,45.3,145.5,43.3,143,42,141,42.5],
+ [120.5,18.5,122.2,18.4,122,16,121.5,14,124,13,123,13.8,120.7,14,120.2,16],
+ [122,7,124,8.5,126.5,8.5,126,6.5,125.5,5.8,123.5,7.5],[122,11,124.5,11.2,125,10,123,9.8],
+ [120.2,23,121.5,25,122,24.5,120.9,22],[108.7,19.2,110.5,20,111,19.5,109.5,18.2],
+ [79.8,9.7,81.8,7.5,81,6,80,6.2,79.8,8],
+ [95.3,5.5,98,4,104,-1,106,-3.5,105.8,-5.8,102,-4,99,0,97,3],
+ [105.3,-6.8,108,-6.3,111,-6.5,114.5,-7.8,114.5,-8.7,108,-7.8,106,-7],
+ [109,1.5,111,1.8,113,3.2,116,6.9,119,5.5,118,1,116.8,-1.8,116,-3.8,114,-4,111,-3,110,-1.5],
+ [119.5,-5.5,120.5,-3,119.8,0.5,121,1,125,1.5,123,0.5,121.5,-1,122.8,-4.5,121,-2.7],
+ [131,-0.8,134,-0.8,138,-1.8,141,-2.6,145,-4.8,147.5,-6,147.8,-8,150.5,-10.5,148,-10.2,144,-7.8,141,-9.1,138,-8.3,138,-6,135,-4.5,132,-3],
+ [-5.5,50,1.5,51,1.7,52.8,0,53.5,-2,55.8,-1.8,57.5,-3.5,58.6,-5.5,58.5,-6,56.5,-4.8,55,-3,54.5,-3,53.3,-4.5,53,-4.2,52,-5.2,51.7,-3.2,51.4],
+ [-10,51.8,-6,52,-6,54,-6,55.2,-8.3,55,-10,54]
+];
+const SEAS=[
+ [28,41.5,28,44,30.5,46,33.5,46,35,45,37.5,47,41.5,42,41.5,41.5,36,41.5,31,41.1],
+ [47,45,50,46.5,53,46.5,53,42,53.5,40,54,37.2,50,37,49,38.5,49,40.5,48,42,47,43]
+];
+const CCXY={PH:[12.9,122.8],US:[39.5,-98.5],CA:[56,-106],MX:[23.6,-102.5],BR:[-10,-52],AR:[-35,-65],CL:[-33.5,-70.7],CO:[4.6,-74.1],PE:[-9.2,-75],VE:[7,-66],EC:[-1.4,-78.4],BO:[-16.5,-64.7],UY:[-32.8,-56],PY:[-23.4,-58.4],CR:[9.9,-84],PA:[8.5,-80],GT:[15.5,-90.3],DO:[18.9,-70.2],PR:[18.2,-66.5],CU:[21.6,-79.5],JM:[18.1,-77.3],
+ GB:[54,-2.5],IE:[53.2,-8],FR:[46.6,2.5],DE:[51,10.4],ES:[40.2,-3.7],PT:[39.6,-8],IT:[42.8,12.5],NL:[52.2,5.5],BE:[50.6,4.6],CH:[46.8,8.2],AT:[47.5,14.5],SE:[62,15],NO:[61,9],DK:[56,9.5],FI:[63,26],PL:[52,19.4],CZ:[49.8,15.5],SK:[48.7,19.7],HU:[47.1,19.5],RO:[45.9,25],BG:[42.7,25.5],GR:[39,22],HR:[45.1,15.5],RS:[44,21],UA:[49,31.5],BY:[53.7,28],LT:[55.3,23.9],LV:[56.9,24.6],EE:[58.7,25.5],IS:[64.9,-18.5],RU:[61.5,90],TR:[39,35],
+ IL:[31.4,35],SA:[24,45],AE:[24.3,54.3],QA:[25.3,51.2],KW:[29.3,47.6],BH:[26,50.5],OM:[21,57],JO:[31,36.5],LB:[33.9,35.9],IQ:[33,43.7],IR:[32.5,54],KZ:[48,67],
+ EG:[26.5,30],ZA:[-29,24.5],NG:[9.1,8.7],KE:[0.2,37.9],MA:[31.8,-7],DZ:[28,2.6],TN:[34,9.5],GH:[7.9,-1.2],ET:[9,39.5],TZ:[-6.4,34.9],UG:[1.4,32.3],SN:[14.5,-14.5],CM:[5.7,12.7],AO:[-12.3,17.5],MZ:[-18.7,35],ZW:[-19,29.8],NA:[-22.1,17.2],
+ IN:[22,79],PK:[30,69.5],BD:[23.8,90.3],LK:[7.8,80.7],NP:[28.3,84],CN:[34.5,103.5],HK:[22.3,114.2],TW:[23.7,121],JP:[36.5,138],KR:[36.5,127.8],KP:[40,127],MN:[46.8,103],TH:[15.2,101],VN:[16,106],MY:[3.9,102],SG:[1.35,103.8],ID:[-2,117],KH:[12.6,104.9],LA:[19.5,102.5],MM:[21.5,96.5],AU:[-25.7,134],NZ:[-41.5,172.5],PG:[-6.3,145],FJ:[-17.7,178]};
+const POLY=a=>{let d='';for(let i=0;i<a.length;i+=2)d+=(i?'L':'M')+mx(a[i]).toFixed(1)+','+my(a[i+1]).toFixed(1);return d+'Z'};
+function drawMap(){
+ const box=document.getElementById('wmap'); if(!box)return;
+ const by=new Map(); let nomap=0;
+ const add=cc=>{cc=String(cc||'').trim().toUpperCase(); if(!/^[A-Z]{2}$/.test(cc))return; by.set(cc,(by.get(cc)||0)+1)};
+ if(HIST){HIST.logs.filter(l=>l.status!=='cancelled').forEach(l=>add(l.country)); HIST.res.filter(r=>r.status!=='cancelled').forEach(r=>add(r.country))}
+ let grid=''; for(let lo=-180;lo<=180;lo+=30)grid+=`M${mx(lo)},0V${MAPH}`; for(let la=80;la>=-50;la-=20)grid+=`M0,${my(la)}H${MAPW}`;
+ const maxN=Math.max(1,...by.values()); let pts='';
+ by.forEach((n,cc)=>{const c=CCXY[cc]; if(!c){nomap++;return}
+  let nm=cc; try{nm=(REGN&&REGN.of(cc))||cc}catch(e){}
+  const x=mx(c[1]).toFixed(1), y=my(c[0]).toFixed(1), r=(3+Math.sqrt(n/maxN)*4).toFixed(1);
+  pts+=`<g class="pt" tabindex="0" data-n="${esc(nm)}" data-c="${n}" data-x="${x}" data-y="${y}"><circle class="h" cx="${x}" cy="${y}" r="${r}"/><circle class="c" cx="${x}" cy="${y}" r="${(+r*.55).toFixed(1)}"/></g>`});
+ box.innerHTML=`<svg viewBox="0 0 ${MAPW} ${MAPH}" role="img" aria-label="World map of order countries"><path class="gr" d="${grid}"/>${LAND.map(a=>`<path class="ld" d="${POLY(a)}"/>`).join('')}${SEAS.map(a=>`<path class="sea" d="${POLY(a)}"/>`).join('')}${pts}</svg><div class="tip" hidden></div>`;
+ const tip=box.querySelector('.tip'), show=g=>{tip.hidden=false; tip.innerHTML=`<b>${g.dataset.n}</b> <small>· ${g.dataset.c} order${g.dataset.c==='1'?'':'s'}</small>`; tip.style.left=(+g.dataset.x/MAPW*100)+'%'; tip.style.top=(+g.dataset.y/MAPH*100)+'%'};
+ box.querySelectorAll('.pt').forEach(g=>{g.onpointerenter=g.onfocus=g.onclick=()=>show(g); g.onpointerleave=g.onblur=()=>{tip.hidden=true}});
+ const rows=[]; by.forEach((n,cc)=>{for(let i=0;i<n;i++)rows.push(cc)});
+ $('#mapCc').innerHTML=ccChips(rows,x=>x)+(nomap?`<span class="cc">${nomap} not on map</span>`:'');
+ $('#mapTag').textContent=by.size+' countr'+(by.size===1?'y':'ies');
+ if(!by.size)$('#mapCc').innerHTML='<span class="note" style="margin:0">No orders with a country yet.</span>';
+}
+
+function drawGateMap(){
+ const b=document.getElementById('gmap'); if(!b)return;
+ let g=''; for(let lo=-180;lo<=180;lo+=20)g+=`M${mx(lo)},0V${MAPH}`; for(let la=80;la>=-50;la-=20)g+=`M0,${my(la)}H${MAPW}`;
+ const C=[[40.7,-74],[34,-118],[19.4,-99],[-23.5,-46.6],[-34.6,-58.4],[51.5,-0.1],[48.9,2.3],[52.5,13.4],[30,31],[6.5,3.4],[-26,28],[25.2,55.3],[28.6,77.2],[39.9,116.4],[35.7,139.7],[14.6,121],[1.35,103.8],[-33.9,151.2]];
+ const col=(x,y)=>{const t=Math.min(1,Math.max(0,(x/MAPW+y/MAPH)/2));const m=(a,c)=>Math.round(a+(c-a)*t);return `rgb(${m(224,255)},${m(48,162)},${m(122,31)})`};
+ const dots=C.map(([la,lo],i)=>{const x=mx(lo),y=my(la),c=col(x,y);return `<g class="gdot" style="animation-delay:${(i*.37%2.4).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${c}" opacity=".18"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.7" fill="${c}"/></g>`}).join('');
+ const one=`<svg viewBox="0 0 ${MAPW} ${MAPH}">${'<path class="gg" d="'+g+'"/>'}${LAND.map(a=>`<path class="gld" d="${POLY(a)}"/>`).join('')}${dots}</svg>`;
+ b.innerHTML='<div class="gtrack">'+one+one+'</div>';
+}
+drawGateMap();
 
 /* ---------- confirm modal (replaces the browser's plain confirm box) ---------- */
 function ask({title,msg,ok='Confirm',danger=false}){
@@ -1263,15 +1423,16 @@ async function fetchRate(){
 async function liveRate(){
  const info=$('#rateInfo'); info.textContent='Checking the current rate…';
  const r=await fetchRate();
- if(!r){info.textContent='Could not fetch the live rate. Using the rate typed above.';return}
+ if(!r){info.textContent='Could not fetch the live rate. Using the last saved rate.';return}
  $('#rate').value=Math.round(r.v*100)/100; calc();
  info.textContent='Live rate ₱'+(Math.round(r.v*100)/100)+' per $1 · '+r.n+' · updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 }
 (function(){
- const auto=$('#rateAuto'); auto.checked=store.get('lyr-autorate')!=='off';
- auto.onchange=()=>{store.set('lyr-autorate',auto.checked?'on':'off');if(auto.checked)liveRate()};
- $('#rateLive').onclick=liveRate;
- $('#rate').addEventListener('input',e=>{if(e.isTrusted&&auto.checked){auto.checked=false;store.set('lyr-autorate','off');$('#rateInfo').textContent='Manual rate. Auto is off.'}});
+ const auto=$('#rateAuto'), dot=$('#autoDot'); auto.checked=store.get('lyr-autorate')!=='off';
+ const sync=()=>{dot.setAttribute('aria-checked',String(auto.checked));$('#autoTxt').textContent=auto.checked?'On':'Off';dot.title=auto.checked?'Auto rate is On - click to turn Off':'Auto rate is Off - using the manual rate from Shop Settings'};
+ auto.onchange=()=>{store.set('lyr-autorate',auto.checked?'on':'off');sync();if(auto.checked)liveRate();else $('#rateInfo').textContent='Auto is Off. Using the manual rate (₱'+$('#rate').value+' per $1).'};
+ dot.onclick=()=>{auto.checked=!auto.checked;auto.dispatchEvent(new Event('change'))};
+ $('#rateLive').onclick=liveRate; sync();
  if(auto.checked)liveRate();
  setInterval(()=>{if(auto.checked)liveRate()},6*60*60*1000);
 })();
@@ -1282,7 +1443,7 @@ async function liveRate(){
 let PAGE='dash';
 function showPage(v){
  document.querySelectorAll('[data-pg]').forEach(e=>{const g=e.dataset.pg;
-  e.hidden=!(g==='dash'?v==='dash':g==='pay'?(v==='owner'||v==='team'):g==='set'?e.dataset.sp===v:true)});
+  e.hidden=!(g==='dash'?v==='dash':g==='pay'?(v==='owner'||v==='team'):g==='sv'?v==='store-view':g==='set'?e.dataset.sp===v:true)});
 }
 function setPage(v){
  if(v!==PAGE)SFX.swoosh(true);
@@ -1355,10 +1516,10 @@ async function saveCfg(k,v,sec){
  const m=sec.querySelector('.sm'); m.textContent='Saving…';
  const {error}=await sb.rpc('set_site_config',{p_key:k,p_value:v});
  if(error){const t='Could not save: '+error.message+' (Did you run supabase-setup.sql?)'; m.textContent=t; return t}
- CFGS[k]=v; m.textContent='Saved ✓ The shop and calendar use it the next time they load.'; return true;
+ CFGS[k]=v; if(k==='store')drawStoreView(); m.textContent='Saved ✓ The shop and calendar use it the next time they load.'; return true;
 }
 async function loadCfg(){
- const {data,error}=await sb.rpc('get_site_config'); CFGS=(!error&&data)||{};
+ const {data,error}=await sb.rpc('get_site_config'); CFGS=(!error&&data)||{}; drawStoreView();
  buildSettings(error?'Could not load saved settings ('+error.message+'). Run supabase-setup.sql first. Showing defaults.':'');
 }
 
