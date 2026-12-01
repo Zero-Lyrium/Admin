@@ -555,7 +555,8 @@ input[type=number]{width:100%;font:inherit;font-size:.85rem;padding:7px 8px;back
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem('lyr-cfg'))||{}}catch(e){return{}}})();
 const _D=CFG.discount||{}, _TODAY=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const RATE = +CFG.rate>0 ? +CFG.rate : 60; // pesos per 1 dollar
-const DISCOUNT = (_D.active===false || (_D.ends&&_TODAY>_D.ends)) ? 0 : (_D.pct!=null ? Math.min(90,Math.max(0,+_D.pct))/100 : 0.20);
+const DISC_ON = !(_D.active===false || (_D.ends&&_TODAY>_D.ends));
+const DISCOUNT = !DISC_ON ? 0 : (_D.pct!=null ? Math.min(90,Math.max(0,+_D.pct))/100 : 0.20);
 const OFFER_NAME = _D.name || 'Christmas Special Offer';
 
 const LINKS = {
@@ -647,7 +648,7 @@ const CATS = [
  const R=CFG.staff_rules; if(!R)return; const ALL=['Items','Classes','Packages','Maps'];
  STAFF.forEach(s=>{const r=R[s.name]; if(!r)return;
   const al=(r.allow||ALL).filter(c=>ALL.includes(c));
-  s.off=!!r.off; s.offNote=r.note||''; s.disc=r.disc?1:0; s.allow=al; delete s.needs; delete s.deny;
+  s.off=!!r.off; s.offNote=''; s.disc=r.disc?1:0; s.pct=(r.pct==null||r.pct==='')?null:Math.min(90,Math.max(0,+r.pct))/100; s.allow=al; delete s.needs; delete s.deny;
   s.skills=s.off?'Not available':al.length>=4?'All orders':al.length?al.join(' · ')+' only':'No orders';
  });
 })();
@@ -687,12 +688,14 @@ const moneyH = a=>'<b>'+usd(a)+'</b> <small class="php">| '+peso(a)+'</small>'; 
 const nz = a=>P(a)||U(a);
 const cart = [], UPD = [];
 const S = {staff:null,pay:null,files:false};
-const discOf = ()=> (S.staff && S.staff.disc) ? DISCOUNT : 0;
+const sd = s=> (DISC_ON&&s&&s.disc) ? (s.pct!=null ? s.pct : (_D.pct!=null ? Math.min(90,Math.max(0,+_D.pct))/100 : 0.20)) : 0;
+const discOf = ()=> sd(S.staff);
+const pctNow = ()=> Math.round(discOf()*100);
 const net = (t,d)=>({usd:t.usd*(1-d), php:t.php*(1-d)});
 const PCT = Math.round(DISCOUNT*100);
 $('#dp').textContent=PCT;
 $('#dn').textContent=OFFER_NAME;
-$('#xm').textContent=DISCOUNT?OFFER_NAME+': '+PCT+'% OFF'+(_D.reason?' · '+_D.reason:''):'';
+$('#xm').textContent=(DISC_ON&&STAFF.some(s=>s.disc))?OFFER_NAME+': '+PCT+'% OFF'+(_D.reason?' · '+_D.reason:''):'';
 
 /* ---------- SOUND ---------- */
 const SFX=(()=>{
@@ -1026,7 +1029,7 @@ const count=()=>{$('#cnt').textContent=cart.length;renderOv()};
 function choiceBtns(box,list,key){
  list.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='ch'+(s.swf?' full':'');
   b.style.cssText=`--c:${s.color};--ink:${s.ink||'#fff'}`;
-  b.innerHTML=`${key==='staff'&&!s.swf?`<span class="av" data-id="${s.discordId||''}">${s.name[0]}</span>`:''}<b>${s.name}</b>${s.skills?`<small>${s.skills}</small>`:''}${s.disc&&DISCOUNT?`<small><b>${PCT}% OFF</b></small>`:''}<small class="lk" hidden></small>`;
+  b.innerHTML=`${key==='staff'&&!s.swf?`<span class="av" data-id="${s.discordId||''}">${s.name[0]}</span>`:''}<b>${s.name}</b>${s.skills?`<small>${s.skills}</small>`:''}${sd(s)?`<small><b>${Math.round(sd(s)*100)}% OFF</b></small>`:''}<small class="lk" hidden></small>`;
   s._b=b;
   b.onclick=()=>{if(b.disabled)return;S[key]=s;box.querySelectorAll('.ch').forEach(x=>x.classList.toggle('sel',x===b));renderOv()};box.append(b)});
 }
@@ -1123,7 +1126,7 @@ function fmtText(){
  const sub=tot(cart.map(lineTot)), d=discOf(), fin=net(sub,d);
  const items=cart.map((l,i)=>`${i+1}. ${l.name} - ${money(lineTot(l))}`+l.subs.map(s=>`\n   • ${s.t}${nz(s.a)?' (+'+money(s.a)+')':''}`).join('')).join('\n')||'(none)';
  const staff=S.staff?(S.staff.label||S.staff.name):'-';
- const dline=d?`${MB('Subtotal:')} ${money(sub)}\n${MB(OFFER_NAME)} ${MI('('+PCT+'% off):')} -${money({usd:sub.usd*d,php:sub.php*d})}\n`:'';
+ const dline=d?`${MB('Subtotal:')} ${money(sub)}\n${MB(OFFER_NAME)} ${MI('('+pctNow()+'% off):')} -${money({usd:sub.usd*d,php:sub.php*d})}\n`:'';
  return `:ARMOR: ${MB('Player Name:')}\n${T}${v($('#pn').value)}${T}\n${S.pay&&S.pay.emoji?S.pay.emoji+' ':''}${MB('Payment:')}\n${T}${S.pay?S.pay.name:'-'}${T}\n:ekkolock: ${MB('Staff:')}\n${T}${staff}${T}\n:iirewards: ${MB('Items:')}\n${T}\n${items}\n${T}\n${dline}## ${MB('Total:')} ${usd(fin)} | ${peso(fin)}\n${MB('Theme/Colors:')}\n${T}${v(themeTxt())}${T}\n${MB('References:')}\n${T}${v($('#rf').value)}${T}${refLinks()}\n${MB('Files Provided:')} ${S.files?'Yes (will upload in Discord)':'No'}`;
 }
 
@@ -1151,7 +1154,7 @@ function renderOv(){
   d.innerHTML=`<div><b>${l.name}</b>${l.subs.length?'<ul>'+l.subs.map(s=>`<li>${s.t.replace(/</g,'&lt;')}${nz(s.a)?' (+'+moneyB(s.a)+')':''}</li>`).join('')+'</ul>':''}<button class="rm">Remove</button></div><div class="lp">${moneyH(lineTot(l))}</div>`;
   d.querySelector('.rm').onclick=()=>{cart.splice(i,1);count();SFX.remove();akReact('sad')};$('#lines').append(d)});
  const sub=tot(cart.map(lineTot)), d=discOf();
- $('#dsc').hidden=!d;
+ $('#dsc').hidden=!d; $('#dp').textContent=pctNow();
  $('#dv').innerHTML=moneyH({usd:sub.usd*d,php:sub.php*d});
  $('#tt').innerHTML=moneyH(net(sub,d));
  const t=fmtText();$('#fmt').value=t;$('#pv').innerHTML=renderPv(t);
@@ -1395,7 +1398,7 @@ async function buildReceipt(R){
  const tR=1560;let ty=nY;
  if(d){
   T('Subtotal: '+pm(sub),L(600,20),BR,tR,ty+4,'right');ty+=30;
-  T(OFFER_NAME+' ('+PCT+'% off): -'+pm({usd:sub.usd*d,php:sub.php*d}),L(600,20),OK,tR,ty+4,'right');ty+=14;
+  T(OFFER_NAME+' ('+pctNow()+'% off): -'+pm({usd:sub.usd*d,php:sub.php*d}),L(600,20),OK,tR,ty+4,'right');ty+=14;
  }
  x.strokeStyle=GD;x.lineWidth=2;x.beginPath();x.moveTo(tR-560,ty+6);x.lineTo(tR,ty+6);x.stroke();
  ls(2);T('TOTAL',F(800,22),MU,tR-560,ty+52);ls(0);
@@ -1515,7 +1518,7 @@ async function saveOrder(){
    options:l.subs.map(s=>({t:s.t,usd:r2(U(s.a))})),line_usd:r2(U(lineTot(l)))};
  });
  const payload={player_name:$('#pn').value.trim(),country:COUNTRY,payment:S.pay?S.pay.name:'',
-  staff_choice:S.staff?(S.staff.label||S.staff.name):'',discount_pct:d?PCT:0,
+  staff_choice:S.staff?(S.staff.label||S.staff.name):'',discount_pct:d?pctNow():0,
   subtotal_usd:r2(sub.usd),total_usd:r2(fin.usd),total_php:Math.round(fin.php),rate:RATE,
   boost_usd:r2(items.reduce((a,i)=>a+i.boost_usd,0)),theme:themeTxt(),refs:[$('#rf').value.trim(),...refUrls()].filter(Boolean).join('\n'),
   files_provided:!!S.files,items};
@@ -1533,7 +1536,7 @@ async function logPrint(){
  const items=cart.map(l=>({name:l.name,category:l.cat||'',
   options:l.subs.map(s=>({t:s.t,usd:r2(U(s.a))})),line_usd:r2(U(lineTot(l)))}));
  const payload={player_name:$('#pn').value.trim(),country:COUNTRY,payment:S.pay?S.pay.name:'',staff_choice:S.staff?(S.staff.label||S.staff.name):'',
-  discount_pct:d?PCT:0,subtotal_usd:r2(sub.usd),total_usd:r2(fin.usd),total_php:Math.round(fin.php),
+  discount_pct:d?pctNow():0,subtotal_usd:r2(sub.usd),total_usd:r2(fin.usd),total_php:Math.round(fin.php),
   theme:themeTxt(),items};
  try{const {error}=await sb.rpc('log_print',{p:payload}); if(error)throw error}
  catch(e){console.warn('Print log not saved:',e)}
