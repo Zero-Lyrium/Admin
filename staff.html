@@ -178,6 +178,22 @@ body.view-team .v-own{display:none!important}
   .side .grp>span{display:none}.side .nv{width:auto;white-space:nowrap;padding:8px 10px}
   .side .who{flex-direction:row;align-items:center;margin-left:auto}.side .who b{display:none}
 }
+
+/* ---------- product options (same controls as the shop) ---------- */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 16px;padding:4px 0 12px 12px;margin:0 0 2px 6px;border-left:2px solid var(--line)}
+.opts .of{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.opts .of b{color:var(--fg)}
+.opts .chk{flex-direction:row;align-items:center;gap:8px;color:var(--fg);font-size:12.5px}
+.opts input[type=range]{width:100%;accent-color:var(--a1);margin:0;height:22px}
+.opts input[type=text]{text-align:left}
+.opts .tiers{display:flex;gap:6px;flex-wrap:wrap}
+.opts .tp{background:var(--card2);border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:6px 10px;font:600 12.5px inherit;cursor:pointer}
+.opts .tp small{display:block;font-weight:500;color:var(--muted);font-size:10.5px}
+.opts .tp.on{border-color:var(--a1);color:var(--a1);box-shadow:inset 0 0 0 1px var(--a1)}
+.opts .tp:disabled{opacity:.45;cursor:not-allowed}
+.opts .obar{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.opts .mini{font-size:12px;padding:5px 10px;border-radius:9px;border:1px dashed var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.opts .mini:hover{border-color:var(--a1);color:var(--a1)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -328,21 +344,26 @@ const setH=(id,v)=>{const e=document.querySelector(id);if(e)e.innerHTML=v};
 const SWATCHES = ['pink','green','orange','blue','purple','red','teal','gold']; // names match the --c-name colors above
 const p = usd => usd; // shop prices are in USD; ₱ is converted with the rate
 const pp = php => Math.round(php/60*1e4)/1e4;   // shop prices set in pesos (at ₱60 = $1) -> dollars
+const BI=[{l:'No Boost'},{l:'+5% ALL',u:pp(150)},{l:'+10% ALL',u:pp(250)},{l:'+15% ALL',u:pp(350)}];
+const BP=[{l:'No Boost'},{l:'+10% ALL',u:pp(70)},{l:'+20% ALL',u:pp(150)},{l:'+30% ALL',u:pp(220)}];
+const BW=[{l:'No Boost'},{l:'+10% ALL',u:pp(70)},{l:'+20% ALL',u:pp(150)},{l:'+30% ALL',u:pp(220)},{l:'+40% ALL',u:pp(300)},{l:'+51% ALL',u:12.99}];
+const ROOMS=Array.from({length:8},(_,i)=>({l:String(3+i),u:pp(i*50)}));        // 3 rooms included, +₱50 each extra
+const oBoost=()=>[{t:'select',label:'Boost',ch:BI}];
+const mapO=()=>[{t:'select',label:'Rooms',ch:ROOMS},{t:'text',label:'Clickable server message',short:'Clickable msg',ph:'[All Hail Lyrium]',u:p(7.99)}];
+const PR=(c,n,pr,q,o)=>({c,n,p:pr,q,o:o||[]});
 const EKKO = [
- ['Items','Custom Pet',p(5),1],['Items','Custom Weapon',p(8.99),1],['Items','Custom Ground',p(7.99),0],
- ['Items','Custom Cape',p(7.99),1],['Items','Custom Helm',p(7.99),0],['Items','Personal Title and Prefix',p(4.99),1],
- ['Item boosts','Item boost +5% ALL',pp(150),0],['Item boosts','Item boost +10% ALL',pp(250),0],['Item boosts','Item boost +15% ALL',pp(350),0],
- ['Packages','Personal Package',15,1],
- ['Package boosts','Weapon boost +10% ALL',pp(70),0],['Package boosts','Weapon boost +20% ALL',pp(150),0],['Package boosts','Weapon boost +30% ALL',pp(220),0],
- ['Package boosts','Weapon boost +40% ALL',pp(300),0],['Package boosts','Weapon boost +51% ALL',p(12.99),0],
- ['Package boosts','Armor/Helm/Cape/Ground boost +10% ALL',pp(70),0],['Package boosts','Armor/Helm/Cape/Ground boost +20% ALL',pp(150),0],['Package boosts','Armor/Helm/Cape/Ground boost +30% ALL',pp(220),0],
- ['Other','Boosts and extras (any amount)',1,0]
+ PR('Items','Custom Pet',p(5),1,oBoost()),PR('Items','Custom Weapon',p(8.99),1,oBoost()),PR('Items','Custom Ground',p(7.99),0,oBoost()),
+ PR('Items','Custom Cape',p(7.99),1,oBoost()),PR('Items','Custom Helm',p(7.99),0,oBoost()),PR('Items','Personal Title and Prefix',p(4.99),1),
+ PR('Packages','Personal Package',15,1,[{t:'select',label:'Weapon boost',ch:BW},
+   {t:'select',label:'Armor boost',ch:BP},{t:'select',label:'Helm boost',ch:BP},{t:'select',label:'Cape boost',ch:BP},{t:'select',label:'Ground boost',ch:BP}]),
+ PR('Other','Boosts and extras (any amount)',1,0)
 ];
 const POOL = [
- ['Classes','Custom Class: Tier A',p(15.99),1],['Classes','Custom Class: Tier S',p(24.99),0],['Classes','Class animation add-on',pp(500),0],
- ['Maps','Custom Private Map',p(24.99),1],['Maps','Guild Headquarters',p(24.99),1],['Maps','Extra room',0.83,3],['Maps','Clickable server message',p(7.99),1],
- ['Store','Limited Package (15x every release)',p(19.99),15],['Store','Classic Package',p(19.99),2],['Store','Limited Boosted Weapon',p(12.99),2],
- ['Other','Other (any amount)',1,0]
+ PR('Classes','Custom Class',0,1,[{t:'tier',label:'Tier',ch:[{l:'Tier A',u:p(15.99)},{l:'Tier S',u:p(24.99)},{l:'Tier SS',locked:1}]},
+   {t:'check',label:'With Animation',u:pp(500)}]),
+ PR('Maps','Custom Private Map',p(24.99),1,mapO()),PR('Maps','Guild Headquarters',p(24.99),1,mapO()),
+ PR('Store','Limited Package (15x every release)',p(19.99),15),PR('Store','Classic Package',p(19.99),2),PR('Store','Limited Boosted Weapon',p(12.99),2),
+ PR('Other','Other (any amount)',1,0)
 ];
 const DEDS = [
  {k:'Server',role:'Server funds',amt:3000,c:'var(--p-server)'},
@@ -413,18 +434,63 @@ gearB.onclick=()=>panel(sp.hidden);
 document.addEventListener('click',e=>{if(!sp.hidden && !sp.contains(e.target) && !dock.contains(e.target)) panel(false)});
 
 /* ---------- calculator ---------- */
+function mkCtl(o,r){
+  const wrap=document.createElement(o.t==='tier'?'div':'label'); wrap.className='of'+(o.t==='check'?' chk':'');
+  let c,ctl;
+  if(o.t==='select'){
+    wrap.innerHTML=`<span>${o.label}: <b class="v"></b></span><input type="range" min="0" max="${o.ch.length-1}" step="1" value="0" aria-label="${o.label}">`;
+    c=wrap.querySelector('input');
+    ctl={get:()=>{const h=o.ch[+c.value];return h.u?[{t:o.label+': '+h.l,s:o.label+': '+h.l.replace(' ALL',''),u:h.u}]:[]},
+      set:v=>{const i=o.ch.findIndex(x=>x.l===v);if(i<0)return false;c.value=i;return true},reset:()=>{c.value=0},
+      upd:()=>{const h=o.ch[+c.value];wrap.querySelector('.v').innerHTML=h.l+(h.u?' (+'+U(h.u)+')':'')},
+      match:t=>t.startsWith(o.label+': ')?t.slice(o.label.length+2):null};
+  }else if(o.t==='tier'){
+    wrap.innerHTML=`<span>${o.label}</span><div class="tiers"></div>`; const box=wrap.querySelector('.tiers'); let cur=0;
+    const paint=()=>[...box.children].forEach((b,i)=>b.classList.toggle('on',i===cur));
+    o.ch.forEach((h,i)=>{const b=document.createElement('button');b.type='button';b.className='tp';
+      b.innerHTML=h.locked?h.l+' <small>🔒 Locked</small>':h.l+' <small>'+U(h.u)+'</small>';
+      if(h.locked)b.disabled=true;else b.onclick=()=>{cur=i;paint();calc()};box.append(b)});
+    ctl={get:()=>{const h=o.ch[cur];return h&&h.u?[{t:o.label+': '+h.l,s:h.l,u:h.u}]:[]},
+      set:v=>{const i=o.ch.findIndex(x=>x.l===v&&!x.locked);if(i<0)return false;cur=i;paint();return true},reset:()=>{cur=0;paint()},upd:paint,
+      match:t=>t.startsWith(o.label+': ')?t.slice(o.label.length+2):null};
+  }else if(o.t==='check'){
+    wrap.innerHTML=`<input type="checkbox" aria-label="${o.label}"><span>${o.label} (+${U(o.u)})</span>`; c=wrap.querySelector('input');
+    ctl={get:()=>c.checked?[{t:o.label,s:o.label,u:o.u}]:[],set:v=>{c.checked=!!v;return true},reset:()=>{c.checked=false},
+      match:t=>t.startsWith(o.label)?true:null};
+  }else{
+    wrap.innerHTML=`<span>${o.label} (+${U(o.u)})</span><input type="text" maxlength="80" placeholder="${o.ph||''}" aria-label="${o.label}">`; c=wrap.querySelector('input');
+    ctl={get:()=>c.value.trim()?[{t:o.label+': '+c.value.trim(),s:o.short||o.label,u:o.u}]:[],set:v=>{c.value=v||'';return true},reset:()=>{c.value=''},
+      match:t=>t.startsWith(o.label)?t.slice(o.label.length).replace(/^:\s*/,''):null};
+  }
+  ctl.el=wrap; return ctl;
+}
+function addLine(box,def,after,isClone){
+  const w=document.createElement('div'); w.className='ln';
+  const d=document.createElement('div'); d.className='row';
+  d.innerHTML=`<div class="nm">${def.n}</div>
+   <input type="number" step="0.01" aria-label="${def.n} price in dollars" value="${def.p}" data-f="price">
+   <div class="step"><button type="button" aria-label="Less">−</button><input type="number" step="1" aria-label="${def.n} quantity" value="${isClone?1:def.q}" data-f="qty"><button type="button" aria-label="More">+</button></div>
+   <div class="sum">$0.00</div>`;
+  const [m,pl]=d.querySelectorAll('button'), q=d.querySelector('[data-f=qty]');
+  m.onclick=()=>{q.value=(+q.value||0)-1;calc()}; pl.onclick=()=>{q.value=(+q.value||0)+1;calc()};
+  d._def=def; d._ctl=def.o.map(o=>mkCtl(o,d)); d._clone=!!isClone; d._w=w; w.append(d);
+  if(d._ctl.length){
+    const od=document.createElement('div'); od.className='opts';
+    d._ctl.forEach(c=>od.append(c.el));
+    const bar=document.createElement('div'); bar.className='obar';
+    const add=document.createElement('button'); add.type='button'; add.className='mini'; add.textContent='+ Add another line (different options)';
+    add.onclick=()=>{addLine(box,def,w,true);calc()}; bar.append(add);
+    if(isClone){const rm=document.createElement('button');rm.type='button';rm.className='mini';rm.textContent='Remove this line';rm.onclick=()=>{w.remove();calc()};bar.append(rm)}
+    od.append(bar); w.append(od);
+  }
+  after?after.after(w):box.append(w);
+  return d;
+}
 function build(id, data){
   const box = $(id); let cat='';
-  data.forEach(r=>{
-    if(r[0]!==cat){cat=r[0];const h=document.createElement('div');h.className='cat';h.textContent=cat;box.append(h)}
-    const d=document.createElement('div');d.className='row';
-    d.innerHTML=`<div class="nm">${r[1]}</div>
-     <input type="number" step="0.01" aria-label="${r[1]} price in dollars" value="${r[2]}" data-f="price">
-     <div class="step"><button type="button" aria-label="Less">−</button><input type="number" step="1" aria-label="${r[1]} quantity" value="${r[3]}" data-f="qty"><button type="button" aria-label="More">+</button></div>
-     <div class="sum">$0.00</div>`;
-    const [m,pl]=d.querySelectorAll('button'), q=d.querySelector('[data-f=qty]');
-    m.onclick=()=>{q.value=(+q.value||0)-1;calc()}; pl.onclick=()=>{q.value=(+q.value||0)+1;calc()};
-    box.append(d);
+  data.forEach(def=>{
+    if(def.c!==cat){cat=def.c;const h=document.createElement('div');h.className='cat';h.textContent=cat;box.append(h)}
+    addLine(box,def,null,false);
   });
 }
 function buildDeds(){
@@ -438,8 +504,13 @@ function sumRows(id,arr){
   let t=0; arr.length=0;
   document.querySelectorAll(id+' .row').forEach(r=>{
     const pr=+r.querySelector('[data-f=price]').value||0, q=+r.querySelector('[data-f=qty]').value||0;
-    r.querySelector('.sum').innerHTML=both(pr*q); t+=pr*q;
-    if(q) arr.push({n:r.querySelector('.nm').textContent.replace(/\s*\(.*\)/,''),q,u:pr*q});
+    (r._ctl||[]).forEach(c=>c.upd&&c.upd());
+    const ops=[].concat(...(r._ctl||[]).map(c=>c.get())), ou=ops.reduce((a,o)=>a+o.u,0);
+    r.querySelector('.sum').innerHTML=both((pr+ou)*q); t+=(pr+ou)*q;
+    if(q){
+      arr.push({n:r.querySelector('.nm').textContent.replace(/\s*\(.*\)/,''),q,u:pr*q});
+      ops.forEach(o=>arr.push({n:'  + '+o.s,q,u:o.u*q}));
+    }
   });
   return t;
 }
@@ -506,10 +577,14 @@ function receipt(o){
 }
 build('#ekkoRows',EKKO); build('#poolRows',POOL); buildDeds();
 document.addEventListener('input',calc);
-$('#reset').onclick=()=>{
-  document.querySelectorAll('[data-f=qty]').forEach(i=>i.value=0);
-  calc(); $('#msg').textContent='All quantities cleared.';
-};
+function resetAll(keepStore){
+  document.querySelectorAll('.ln').forEach(w=>{if(w.firstChild._clone)w.remove()});
+  document.querySelectorAll('#ekkoRows .row, #poolRows .row').forEach(r=>{
+    if(!(keepStore&&/^(Limited|Classic)/.test(r.querySelector('.nm').textContent)))r.querySelector('[data-f=qty]').value=0;
+    (r._ctl||[]).forEach(c=>c.reset());
+  });
+}
+$('#reset').onclick=()=>{resetAll(false);calc();$('#msg').textContent='All quantities and options cleared.'};
 calc();
 
 /* ---------- print receipt pop up + downloads ---------- */
@@ -710,38 +785,30 @@ $('#oRefresh').onclick=loadOrders;['#oFrom','#oTo','#oStat'].forEach(x=>$(x).add
 
 /* ---- push orders into the calculator rows (matched by product name) ---- */
 $('#oFill').onclick=()=>{
- const live=ORD.filter(o=>o.status!=='cancelled'), qty={}, miss=new Set(); let lumpEkko=0,lumpPool=0;
- const add=(n,q)=>qty[n]=(qty[n]||0)+q;
- const rowNames=new Set(); document.querySelectorAll('#ekkoRows .nm, #poolRows .nm').forEach(e=>rowNames.add(e.textContent));
+ const live=ORD.filter(o=>o.status!=='cancelled'), miss=new Set(); let lumpE=0,lumpP=0;
+ resetAll(true);                                                         // Store packages stay hand-typed
+ const rowsBy={}; document.querySelectorAll('#ekkoRows .row, #poolRows .row').forEach(r=>{rowsBy[r.querySelector('.nm').textContent]=r});
+ const groups=new Map();
  live.forEach(o=>(o.order_items||[]).forEach(i=>{
-  const isPool=['Maps','Store','Classes'].includes(i.category);          // Classes now belong to the shared pool
-  const lump=u=>{if(isPool)lumpPool+=u;else lumpEkko+=u};
-  if(i.name!=='Custom Class')add(i.name,1);
-  let tierSeen=false;
-  (i.options||[]).forEach(x=>{
-   const t=x.t||'', choice=t.split(': ').slice(1).join(': ');
-   if(i.name==='Custom Class'&&/^Tier:/.test(t)){add('Custom Class: '+choice,1);tierSeen=true}
-   else if(/^With Animation/.test(t))add('Class animation add-on',1);
-   else if(/^Rooms:/.test(t)){const n=parseInt(choice,10)-3;if(n>0)add('Extra room',n)}
-   else if(/^Clickable server message/.test(t))add('Clickable server message',1);
-   else if(/boost/i.test(t.split(':')[0])){
-    const key=(i.name==='Personal Package'?(/^Weapon/.test(t)?'Weapon boost ':'Armor/Helm/Cape/Ground boost '):'Item boost ')+choice;
-    if(rowNames.has(key))add(key,1);else lump(+x.usd||0);               // unknown boost -> lump sum, never lost
-   }
-  });
-  if(i.name==='Custom Class'&&!tierSeen)miss.add('Custom Class (no tier)');
+  const r=rowsBy[i.name]; if(!r){miss.add(i.name);return}
+  const isPool=['Maps','Store','Classes'].includes(i.category), used=new Set(), cfg=[];
+  (r._ctl||[]).forEach(c=>{let v=null;(i.options||[]).forEach((x,k)=>{if(v!==null||used.has(k))return;const m=c.match(x.t||'');if(m!==null){v=m;used.add(k)}});cfg.push(v)});
+  (i.options||[]).forEach((x,k)=>{if(!used.has(k)&&+x.usd>0){if(isPool)lumpP+=+x.usd;else lumpE+=+x.usd}});   // never lose an unknown add-on
+  const key=i.name+'|'+JSON.stringify(cfg), g=groups.get(key)||{r,cfg,q:0}; g.q++; groups.set(key,g);
  }));
- const names=new Set(), skip=n=>/^(Limited|Classic)/.test(n);            // Store packages are typed by hand
- document.querySelectorAll('#ekkoRows .row, #poolRows .row').forEach(r=>{
-  const nm=r.querySelector('.nm').textContent; if(skip(nm))return;
-  const q=r.querySelector('[data-f=qty]'), p=r.querySelector('[data-f=price]');
-  if(/^Boosts and extras/.test(nm)){p.value=Math.round(lumpEkko*100)/100;q.value=lumpEkko>0?1:0;return}
-  if(/^Other \(any amount\)/.test(nm)){p.value=Math.round(lumpPool*100)/100;q.value=lumpPool>0?1:0;return}
-  names.add(nm); q.value=qty[nm]||0;
+ groups.forEach(g=>{
+  const r=g.r; let line=r;
+  if(r._used){line=addLine(r._w.parentNode,r._def,r._last||r._w,true);}
+  r._used=true; r._last=line._w;
+  line.querySelector('[data-f=qty]').value=g.q;
+  (line._ctl||[]).forEach((c,k)=>{const v=g.cfg[k];if(v!==null&&!c.set(v))miss.add(r._def.n+': '+v)});
  });
- Object.keys(qty).forEach(n=>{if(!names.has(n))miss.add(n)});
+ document.querySelectorAll('.row').forEach(r=>{delete r._used;delete r._last});
+ const setLump=(re,v)=>document.querySelectorAll('#ekkoRows .row, #poolRows .row').forEach(r=>{
+  if(re.test(r.querySelector('.nm').textContent)){r.querySelector('[data-f=price]').value=Math.round(v*100)/100;r.querySelector('[data-f=qty]').value=v>0?1:0}});
+ setLump(/^Boosts and extras/,lumpE); setLump(/^Other \(any amount\)/,lumpP);
  calc();
- $('#msg').textContent='Filled from '+live.length+' order(s).'+(miss.size?' No matching row for: '+[...miss].join(', ')+' (add them manually).':'');
+ $('#msg').textContent='Filled from '+live.length+' order(s).'+(miss.size?' No matching row/option for: '+[...miss].join(', ')+' (add manually).':'');
 };
 </script>
 
