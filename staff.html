@@ -285,6 +285,17 @@ body.view-team .v-own{display:none!important}
     <div class="list" id="oList"></div>
   </section>
 
+  <section class="card ord" id="plCard">
+    <div class="ch"><div class="ic two"><svg><use href="#i-receipt"/></svg></div><h2>Print logs</h2><span class="tag" id="plTag">0 logs</span></div>
+    <p class="note" id="plNote">Every time a client presses “Print Receipt (PNG)”, what was in their View Order list is recorded here. Names are anonymous (PlayerA, PlayerB, …).</p>
+    <div class="filters">
+      <label>From<input type="date" id="plFrom"></label>
+      <label>To<input type="date" id="plTo"></label>
+      <button class="btn" id="plRefresh" type="button">Refresh</button>
+    </div>
+    <div class="list" id="plList"></div>
+  </section>
+
   <section class="tiles">
     <div class="tile v-own"><div class="ic"><svg><use href="#i-wallet"/></svg></div><div><b id="tEkko">₱0</b><span>Ekko only</span></div></div>
     <div class="tile"><div class="ic"><svg><use href="#i-users"/></svg></div><div><b id="tPool">₱0</b><span>Shared pool</span></div></div>
@@ -717,6 +728,7 @@ function setView(v){
  const sc=$('#bkEkko').previousElementSibling; if(sc)sc.textContent=showOwn()?'Ekko only':'Ekko';
  const ey=document.querySelector('.hero .eyebrow'); if(ey)ey.textContent=v==='team'?'Staff Team · shared pool':'Payout calculator';
  calc(); window.scrollTo(0,0);
+ if(typeof renderLogs==='function')renderLogs();
 }
 function applyRole(role){
  ROLE=role;
@@ -735,7 +747,7 @@ function applyRole(role){
   const {data:{session}}=await sb.auth.getSession(); if(!session)return kick();
   const {data}=await sb.rpc('is_staff'); if(data!==true){await sb.auth.signOut();return kick()}
   const {data:role}=await sb.rpc('my_role'); if(role!=='owner'&&role!=='staff')return kick();
-  applyRole(role); document.getElementById('gate').remove();
+  applyRole(role); document.getElementById('gate').remove(); initLogs();
   sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')kick()});
   const t=new Date(),f=new Date(t.getFullYear(),t.getMonth(),1),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
   if($('#oFrom')){$('#oFrom').value=iso(f);$('#oTo').value=iso(t);loadOrders()}
@@ -810,6 +822,59 @@ $('#oFill').onclick=()=>{
  calc();
  $('#msg').textContent='Filled from '+live.length+' order(s).'+(miss.size?' No matching row/option for: '+[...miss].join(', ')+' (add manually).':'');
 };
+
+/* =====================================================================
+   PRINT LOGS — one entry every time a client prints the PNG receipt
+   Owner view  = everything (Personal Shop + Shared pool items)
+   Staff view  = Shared pool items only (the server filters it too)
+   ===================================================================== */
+const POOL_CATS=['Maps','Store','Classes'];
+let LOGS=[];
+function anonName(n){                       // 1..26 = PlayerA..Z, then PlayerA_A, PlayerA_B ... PlayerZ_Z, then it repeats with a number
+ const L=i=>String.fromCharCode(65+i);
+ if(n<=26)return 'Player'+L(n-1);
+ const m=n-27, cyc=Math.floor(m/676), r=m%676;
+ return 'Player'+L(Math.floor(r/26))+'_'+L(r%26)+(cyc?cyc+1:'');
+}
+function initLogs(){
+ const t=new Date(),f=new Date(t.getFullYear(),t.getMonth(),1),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ $('#plFrom').value=iso(f);$('#plTo').value=iso(t);
+ if(ROLE!=='owner')$('#plNote').textContent='Every time a client prints their receipt, the Shared pool items in their order are recorded here. Names are anonymous.';
+ $('#plRefresh').onclick=loadLogs;['#plFrom','#plTo'].forEach(x=>$(x).addEventListener('change',loadLogs));
+ loadLogs();
+}
+async function loadLogs(){
+ $('#plList').innerHTML='<p class="note">Loading…</p>';
+ const iso=(v,end)=>v?new Date(v+(end?'T23:59:59':'T00:00:00')).toISOString():null;
+ const {data,error}=await sb.rpc('list_print_logs',{p_from:iso($('#plFrom').value),p_to:iso($('#plTo').value,true)});
+ if(error){$('#plList').innerHTML='<p class="note">Could not load logs: '+esc(error.message)+'</p>';return}
+ LOGS=data||[]; renderLogs();
+}
+function renderLogs(){
+ const list=$('#plList'); if(!list)return;
+ const own=showOwn(), shown=[];
+ LOGS.forEach(l=>{
+  const its=(l.items||[]).filter(i=>own||POOL_CATS.includes(i.category));
+  if(its.length)shown.push({l,its});
+ });
+ $('#plTag').textContent=shown.length+' log'+(shown.length===1?'':'s');
+ list.innerHTML=shown.length?'':'<p class="note">No prints recorded in this range.</p>';
+ shown.forEach(({l,its})=>{
+  const pool=its.filter(i=>POOL_CATS.includes(i.category)).reduce((a,i)=>a+ +i.line_usd,0);
+  const amount=own&&l.total_usd!=null?+l.total_usd:pool;
+  const d=document.createElement('div');d.className='o';
+  d.innerHTML=`<div class="top"><span>#${l.seq} · ${esc(anonName(+l.seq))}</span><span>${both(amount)}</span></div>
+   <small>${new Date(l.created_at).toLocaleString()}${own?` · ${esc(l.payment||'-')} · Staff: ${esc(l.staff_choice||'-')}${+l.discount_pct?` · ${+l.discount_pct}% off`:''}`:' · Shared pool items only'}</small>
+   <ul>${its.map(i=>`<li>${esc(i.name)} — $${(+i.line_usd).toFixed(2)}${own?` <small>[${POOL_CATS.includes(i.category)?'Shared pool':'Personal shop'}]</small>`:''}${(i.options&&i.options.length)?`<br><small>${i.options.map(o=>esc(o.t)).join(' · ')}</small>`:''}</li>`).join('')}</ul>
+   ${ROLE==='owner'?`<div class="bar"><button class="btn" data-pldel="${l.seq}" type="button">Delete</button></div>`:''}`;
+  list.append(d);
+ });
+}
+$('#plList').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-pldel]');if(!b||!confirm('Delete print log #'+b.dataset.pldel+' permanently?'))return;
+ const {error}=await sb.rpc('delete_print_log',{p_seq:+b.dataset.pldel});
+ if(error)$('#msg').textContent='Delete failed: '+error.message; loadLogs();
+});
 </script>
 
 </body></html>
