@@ -317,6 +317,17 @@ main{padding-top:110px;overflow-x:clip}
 #lg .dlg{width:min(100%,380px)}
 #lg input[type=email],#lg input[type=password]{width:100%;font:inherit;font-size:.85rem;padding:7px 8px;background:#FFF8E1;border:2px solid #8B5A2B;border-radius:8px;color:#3A1F0D}
 #lg .acts{margin-top:12px}
+input[type=number]{width:100%;font:inherit;font-size:.85rem;padding:7px 8px;background:#FFF8E1;border:2px solid #8B5A2B;border-radius:8px;color:#3A1F0D}
+#rpv{background:linear-gradient(#FCF3D8,#EFDCAA);color:#3A1F0D;border-radius:10px;padding:12px 14px;font:400 .9rem/1.45 Lora,Georgia,serif;max-height:320px;overflow:auto;word-break:break-word;border:2px solid #6E0B10;box-shadow:inset 0 0 0 3px #E0B04A}
+#rpv .cb{background:#E6CF98;border:1px solid #8B5A2B;border-radius:6px;padding:6px 8px;margin:3px 0;font:.82rem/1.4 "Courier New",Consolas,monospace;white-space:pre-wrap;color:#3A1F0D}
+#rpv .h2{font:800 1.3rem Cinzel,Georgia,serif;color:#6E0B10;margin:6px 0 2px}
+#rpv .dotc{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:3px;vertical-align:-1px;border:1px solid #3A1F0D}
+#rpv .em{background:#E0B04A;color:#6E0B10;border-radius:4px;padding:0 5px;font-size:.78rem;font-weight:600}
+#rpv::-webkit-scrollbar{width:14px}
+#rpv::-webkit-scrollbar-track{background:#E6CF98;border-left:2px solid #A47D3E;border-radius:10px}
+#rpv::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#B3171C,#7d0a10);border:2px solid #efa702;border-radius:10px;box-shadow:inset 0 0 4px #0006}
+#rpv::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#cc2026,#8f0d14)}
+@supports not selector(::-webkit-scrollbar){#rpv{scrollbar-width:thin;scrollbar-color:#B3171C #E6CF98}}
 </style>
 </head>
 <body>
@@ -500,6 +511,28 @@ main{padding-top:110px;overflow-x:clip}
   <div class="acts"><button class="btn gold" id="lgGo" type="button">Log in</button></div>
  </div>
 </div>
+<div class="ov" id="rv" hidden>
+ <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rvT">
+  <div class="dh"><h2 id="rvT">Reserve</h2><button class="btn" id="rvX" type="button">Close</button></div>
+  <div class="sec two">
+   <div><h4>In-game Name (IGN)</h4><input type="text" id="rvIgn" placeholder="Your in-game name" autocomplete="off" maxlength="40"></div>
+   <div><h4>Discord Name</h4><input type="text" id="rvDc" placeholder="Your Discord name" autocomplete="off" maxlength="40"></div>
+  </div>
+  <div class="sec two">
+   <div><h4>Mode of Payment</h4><div class="choices" id="rvPay"></div></div>
+   <div><h4>QTY</h4><input type="number" id="rvQty" min="1" max="99" step="1" value="1" inputmode="numeric"><p class="note" style="margin-top:4px">How many do you want to reserve?</p></div>
+  </div>
+  <div class="tot">Total: <span id="rvTot"></span></div>
+  <div class="sec"><h4>List Format (Discord preview)</h4><div id="rpv" aria-live="polite"></div></div>
+  <div class="how"><b>HOW TO RESERVE:</b> <span>1. COPY LIST FORMAT</span> <span>2. CREATE A TICKET ON DISCORD</span> <span>3. PASTE THIS FORMAT TO RESERVE</span></div>
+  <div class="acts">
+   <button class="btn" id="rvCopy" type="button">Copy List Format</button>
+   <button class="btn" id="rvPrint" type="button">Print Receipt (PNG)</button>
+   <a class="btn dis" id="rvDis" target="_blank" rel="noopener">Join our Discord first</a>
+   <a class="btn gold" id="rvTik" target="_blank" rel="noopener">Open Support Ticket</a>
+  </div>
+ </div>
+</div>
 <div id="toast" role="alert"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -511,7 +544,7 @@ main{padding-top:110px;overflow-x:clip}
    • Prices: usd and/or php. If only one is given, the other is
      auto-converted using RATE.
    • Options: select (slider), tier (horizontal buttons), check (checkbox), text (text box).
-   • preview:true = price preview only (no Add to Game button).
+   • preview:true = Reserve button (opens the reservation form) instead of Add to Game.
    • Staff with disc:1 give the CHRISTMAS DISCOUNT on the total.
    • Staff locks:  needs:'Maps'  -> locked unless the list has that category
                    deny:[...]    -> locked if the list has any of these categories
@@ -923,7 +956,7 @@ function makeCard(p){
   }
  }
  UPD.push(upd);upd();
- if(p.preview){const n=document.createElement('div');n.className='prev';n.textContent='Price preview only';el.append(n)}
+ if(p.preview){const b=document.createElement('button');b.className='btn';b.textContent='Reserve';b.onclick=()=>rvOpen(p);el.append(b)}
  else{const b=document.createElement('button');b.className='btn';b.textContent='Add to Game';
   b.onclick=()=>{cart.push({name:p.name,cat:p.cat,base:p,subs:sel()});count();SFX.add();akReact('happy');fly(b);showNote();b.textContent='Added ✓';setTimeout(()=>b.textContent='Add to Game',900)};el.append(b)}
  return el;
@@ -1152,7 +1185,7 @@ $('#copy').onclick=()=>{
 
 /* ---------- RECEIPT (PNG, parchment scroll look, same fonts as the page) ----------
    1920x1080 aged scroll with a red wax seal + ribbon tails. Long orders auto-shrink / split into columns / extra scrolls. */
-async function buildReceipt(){
+async function buildReceipt(R){
  try{await Promise.all(['800 24px Cinzel','600 16px Cinzel','400 16px Lora','600 16px Lora','italic 400 16px Lora'].map(f=>document.fonts.load(f)))}catch(e){}
  const W=1920,H=1080,frames=[];
  const CR='#6E0B10',BR='#3A1F0D',GD='#C99213',OK='#2E8B3D',MU='#7A5528';
@@ -1243,7 +1276,7 @@ async function buildReceipt(){
  const newFrame=()=>{cv=document.createElement('canvas');cv.width=W;cv.height=H;x=cv.getContext('2d');frames.push(cv);paper();chrome()};
 
  /* ---- data ---- */
- const sub=tot(cart.map(lineTot)), d=discOf(), fin=net(sub,d);
+ const C=R?R.cart:cart, sub=tot(C.map(lineTot)), d=R?0:discOf(), fin=net(sub,d);
  const pm=a=>usd(a)+' | '+peso(a);
  const now=new Date(), z=n=>String(n).padStart(2,'0');
  const no='LYR-'+now.getFullYear()+z(now.getMonth()+1)+z(now.getDate())+'-'+z(now.getHours())+z(now.getMinutes())+z(now.getSeconds());
@@ -1282,12 +1315,12 @@ async function buildReceipt(){
   }
   return i;
  };
- const list=cart.map(l=>({name:l.name,price:pm(lineTot(l)),subs:l.subs.map(s=>'+ '+s.t+(nz(s.a)?' (+'+pm(s.a)+')':''))}));
+ const list=C.map(l=>({name:l.name,price:pm(lineTot(l)),subs:l.subs.map(s=>'+ '+s.t+(nz(s.a)?' (+'+pm(s.a)+')':''))}));
 
  /* ================= FRAME 1 ================= */
  newFrame();
  ls(5);T('LYRIUM AQ',F(800,78),'rgba(233,200,96,.65)',CMID+3,150+3,'center');T('LYRIUM AQ',F(800,78),CR,CMID,150,'center');ls(0);
- ls(7);T('PERSONAL ITEMS  ·  OFFICIAL RECEIPT',F(600,21),BR,CMID,192,'center');ls(0);
+ ls(7);T((R?'STORE RESERVATION':'PERSONAL ITEMS')+'  ·  OFFICIAL RECEIPT',F(600,21),BR,CMID,192,'center');ls(0);
  orn(218,CX0,CX1);
  T('Receipt No: '+no,L(600,19),BR,CX0,262);
  T(now.toLocaleString('en-US'),L(600,19),BR,CX1,262,'right');
@@ -1300,12 +1333,15 @@ async function buildReceipt(){
   ln.forEach((t,i)=>T(t,L(600,25),BR,CX0+22,cy+42+i*29));
   cy+=42+(ln.length-1)*29+22;
  };
+ if(R)R.fields.forEach(f=>fld(f[0],f[1],f[2]));
+ else{
  fld('PLAYER',$('#pn').value.trim()||'-',2);
  fld('MADE BY',S.staff?(S.staff.label||S.staff.name):'-',2);
  fld('PAYMENT',S.pay?S.pay.name:'-',1);
  fld('THEME',$('#th').value.trim()||'-',2);
  fld('FILES PROVIDED',S.files?'Yes':'No',1);
- if(PAL.length){
+ }
+ if(!R&&PAL.length){
   ls(2);T('COLOR PALETTE',F(600,14),MU,CX0+22,cy+14);ls(0);
   const n=PAL.length,sp=78,x0=CX0+220-(n-1)*sp/2,py=cy+56;
   PAL.forEach((c,i)=>{
@@ -1315,7 +1351,7 @@ async function buildReceipt(){
   });
  }
 
- panel(CX0+480,290,CX1-CX0-480,572,'QUEST ITEMS',cart.length+' item'+(cart.length===1?'':'s'));
+ panel(CX0+480,290,CX1-CX0-480,572,'QUEST ITEMS',C.length+' item'+(C.length===1?'':'s'));
  const LX=CX0+504,LY=355,LW=CX1-CX0-528,LH=485;
  const CFG=[[1,1],[1,.9],[1,.8],[1,.7],[2,.9],[2,.8],[2,.7],[2,.62]];
  let cfg=CFG.find(([c,s])=>flow(list,0,LX,LY,LW,LH,c,s,false)>=list.length)||CFG[CFG.length-1];
@@ -1501,6 +1537,71 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.altKey&&e.co
 // Phone: tap the page title 5 times quickly
 (function(){const t=document.querySelector('h1');if(!t)return;let n=0,tm;
  t.addEventListener('click',()=>{n++;clearTimeout(tm);tm=setTimeout(()=>n=0,1500);if(n>=5){n=0;hotOpen()}})})();
+
+/* =====================================================================
+   STORE RESERVATIONS: Reserve button on the Store tab -> popup -> Discord format / PNG receipt.
+   Saved as its own log (Reserved) in the staff panel, separate from Print logs.
+   ===================================================================== */
+const RV_PAY=['Gcash','PayPal','MariBank'];
+const RV={p:null,pay:null};
+let rvKey='';
+function rvData(){return {ign:$('#rvIgn').value.trim(),discord:$('#rvDc').value.trim(),pay:RV.pay,qty:Math.floor(+$('#rvQty').value)||0,item:RV.p?RV.p.name:'',unit:RV.p?RV.p.usd:0}}
+function rvText(){
+ const T='```',d=rvData(),v=x=>x&&String(x).trim()?String(x).trim():'-';
+ return `## Item:\n${T}${v(d.item)}${T}\n## IGN:\n${T}${v(d.ign)}${T}\n## Discord:\n${T}${v(d.discord)}${T}\n## MoP:\n${T}${v(d.pay)}${T}\n## QTY\n${T}${d.qty>0?d.qty:'-'}${T}`;
+}
+function rvRender(){const d=rvData();$('#rvTot').innerHTML=moneyH({usd:d.unit*Math.max(d.qty,0)});$('#rpv').innerHTML=renderPv(rvText())}
+function rvOpen(p){
+ RV.p=p;RV.pay=null;rvKey='';
+ $('#rvT').textContent='Reserve: '+p.name;$('#rvQty').value=1;
+ [...$('#rvPay').children].forEach(b=>b.classList.remove('sel'));
+ $('#rvDis').href=LINKS.discord;$('#rvTik').href=LINKS.ticket;
+ rvRender();$('#rv').hidden=false;document.body.style.overflow='hidden';$('#rvIgn').focus();
+}
+function rvClose(){$('#rv').hidden=true;document.body.style.overflow=''}
+RV_PAY.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='ch';b.style.setProperty('--c','#B3171C');b.innerHTML='<b>'+n+'</b>';
+ b.onclick=()=>{RV.pay=n;[...$('#rvPay').children].forEach(x=>x.classList.toggle('sel',x===b));rvRender()};$('#rvPay').append(b)});
+['#rvIgn','#rvDc','#rvQty'].forEach(x=>$(x).addEventListener('input',rvRender));
+$('#rvX').onclick=rvClose;
+$('#rv').addEventListener('mousedown',e=>{if(e.target.id==='rv')rvClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rv').hidden)rvClose()});
+function rvValid(){
+ const d=rvData(),errs=[];
+ if(!d.ign)errs.push(['Please enter your In-game Name.',$('#rvIgn')]);
+ if(!d.discord)errs.push(['Please enter your Discord Name.',$('#rvDc')]);
+ if(!d.pay)errs.push(['Please choose a mode of payment.',$('#rvPay')]);
+ if(!(d.qty>=1&&d.qty<=99))errs.push(['QTY must be a whole number from 1 to 99.',$('#rvQty')]);
+ if(errs.length){errs.forEach(([,el])=>{el.classList.remove('err');void el.offsetWidth;el.classList.add('err')});toast(errs[0][0]);errs[0][1].scrollIntoView({block:'center',behavior:'smooth'});return false}
+ return true;
+}
+async function rvSave(){
+ if(!sb)return; const d=rvData(),key=rvText(); if(key===rvKey)return;      // no duplicates if they click twice
+ try{
+  const {error}=await sb.rpc('log_reservation',{p:{ign:d.ign,discord:d.discord,payment:d.pay,item:d.item,qty:d.qty,unit_usd:d.unit,total_usd:Math.round(d.unit*d.qty*100)/100}});
+  if(error)throw error; rvKey=key;
+ }catch(e){console.warn('Reservation not saved:',e)}
+}
+$('#rvCopy').onclick=()=>{
+ if(!rvValid())return; rvSave();
+ const txt=rvText(),done=()=>toast('Copied! Now create a ticket on Discord and paste it there.',true),
+ fb=()=>{const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();try{document.execCommand('copy');done()}catch(e){toast('Could not copy. Please select the text and copy it yourself.')}t.remove()};
+ navigator.clipboard?navigator.clipboard.writeText(txt).then(done,fb):fb();
+};
+$('#rvPrint').onclick=async()=>{
+ if(!rvValid())return; rvSave();
+ const btn=$('#rvPrint');btn.disabled=true;
+ try{
+  const d=rvData(),R={cart:[{name:d.item+' x'+d.qty,cat:'Store',base:{usd:d.unit*d.qty},subs:[]}],
+   fields:[['IGN',d.ign,2],['DISCORD',d.discord,2],['PAYMENT',d.pay,1],['QUANTITY',String(d.qty),1],['STATUS','Reserved',1]]};
+  const cv=stitchPNG(await buildReceipt(R));
+  const blob=await new Promise((ok,no)=>cv.toBlob(bl=>bl?ok(bl):no(new Error('png')),'image/png'));
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='Lyrium-Reserve-'+(d.ign.replace(/[^A-Za-z0-9_-]/g,'')||'order')+'.png';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  toast('Receipt downloaded!',true);
+ }catch(e){toast('Could not make the receipt. Please try again.')}
+ btn.disabled=false;
+};
 </script>
 </body>
 </html>
